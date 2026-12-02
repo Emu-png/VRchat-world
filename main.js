@@ -200,7 +200,7 @@ vendingMachine(-7.9, 5.2, 0x5aa8ff);
 
 // ===================== ビルA(カフェ + カジノ) =====================
 // ビルA: x=-19..-9, z=-10..10
-const A = { x: -13, z: 0, w: 9, d: 15 };
+const A = { x: -13, z: 0, w: 7.5, d: 10 };
 const floorH = 4; // 1F天井高
 
 // 1F カフェ — 内装は cafe-interior.js で作り込む
@@ -431,7 +431,8 @@ addText('ROOFTOP VIEW (10F)', 1.0, '#bcd8ff', B.x, B_TOP + 2.5, 5);
 
 // ===================== エレベーター(カフェ 1F → カジノ 3F) =====================
 // カフェ右奥(x=-10.3, z=-8.6)に設置。操作パネルに近づくと3Fへ移動する
-const ELEV_A = { x: -10.3, z: -8.6, w: 1.7, d: 1.7, y1: 0.05, y3: 7.05 };
+// エレベーター: ビルの外側(街路沿い)に専用シャフトとして独立配置(カフェ/カウンターと分離)
+const ELEV_A = { x: -10.6, z: 6.6, w: 1.7, d: 1.7, y1: 0.05, y3: 7.05 };
 box(ELEV_A.w, 0.06, ELEV_A.d, mat.metal, ELEV_A.x, 0.03, ELEV_A.z);
 // かご(内壁)
 box(0.08, 2.8, ELEV_A.d, mat.metal, ELEV_A.x - ELEV_A.w / 2, 1.4, ELEV_A.z);
@@ -577,9 +578,9 @@ function startWalk() {
   document.getElementById('joystick').classList.remove('hidden');
 
   // 開始位置: 街路上(カフェ前)
-  // カフェ正面(街路)から始める
-  camera.position.set(-6, 1.6, 14);
-  camera.lookAt(-14, 2, 0);
+  // カフェの入口前(街路)から始める
+  camera.position.set(-13, 1.6, 7.5);
+  camera.lookAt(-13, 2, 0);
   walk.velocity.set(0, 0, 0);
 
   // PCならポインタロック
@@ -704,18 +705,25 @@ const right = new THREE.Vector3();
 
 // ===== 高さ判定のヘルパー =====
 // ビルA(カフェ1F / カジノ3F)
-const BLD_A = { x0: -17.5, x1: -8.5, z0: -7.5, z1: 7.5 };
+const BLD_A = { x0: -16.75, x1: -9.25, z0: -5.0, z1: 5.0 };
 // ビルB(コンビニ1F / 屋上)
 const BLD_B = { x0: 8.5, x1: 17.5, z0: -7.5, z1: 7.5 };
 // 屋上Bの床
 const ROOF_B_Y = 29.0;
 // エレベーターの操作パネル位置(近づくと3Fへ)
-const ELEV_PANEL_1F = { x: ELEV_A.x - 1.25, z: ELEV_A.z + 0.95 };
-const ELEV_PANEL_3F = { x: ELEV_A.x - 1.25, z: ELEV_A.z + 0.95 };
+// エレベーターの呼び出しパネル(カフェ右壁の外、街路側に設置)
+const ELEV_PANEL_1F = { x: ELEV_A.x + 1.15, z: ELEV_A.z };
+const ELEV_PANEL_3F = { x: ELEV_A.x + 1.15, z: ELEV_A.z };
 const ELEV_USE_RADIUS = 1.6;
 
 function inBuilding(b, p) {
   return p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1;
+}
+
+// カフェの入口(前面 z=+5 の中央付近)を通れるようにする判定
+const CAFE_DOOR = { x0: -13.6, x1: -12.4, z: 5.0, halfW: 0.7 };
+function atCafeDoor(p) {
+  return Math.abs(p.x - (-13.0)) < 0.75 && p.z > 4.2 && p.z < 5.6;
 }
 
 // 今いる高さに応じて「足場の高さ」を返す
@@ -828,14 +836,19 @@ function updateWalk(dt) {
   // ワールド境界(建物内は室内の壁で制限)
   if (inBuilding(BLD_A, p)) {
     p.x = Math.max(BLD_A.x0 + 0.4, Math.min(BLD_A.x1 - 0.4, p.x));
-    p.z = Math.max(BLD_A.z0 + 0.4, Math.min(BLD_A.z1 - 0.4, p.z));
+    // 入口付近(ドア)は z 方向に抜けられる
+    if (atCafeDoor(p)) {
+      p.z = Math.min(BLD_A.z1 + 1.2, p.z);
+    } else {
+      p.z = Math.max(BLD_A.z0 + 0.4, Math.min(BLD_A.z1 - 0.4, p.z));
+    }
   } else if (inBuilding(BLD_B, p)) {
     p.x = Math.max(BLD_B.x0 + 0.4, Math.min(BLD_B.x1 - 0.4, p.x));
     p.z = Math.max(BLD_B.z0 + 0.4, Math.min(BLD_B.z1 - 0.4, p.z));
   } else {
-    // 街路
-    p.x = Math.max(-8.0, Math.min(8.0, p.x));
-    p.z = Math.max(-11, Math.min(11, p.z));
+    // 街路(カフェ・コンビニの前まで)
+    p.x = Math.max(-11.5, Math.min(11.5, p.x));
+    p.z = Math.max(-8, Math.min(8, p.z));
   }
 }
 
