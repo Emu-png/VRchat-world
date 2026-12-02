@@ -886,6 +886,8 @@ orbit.update();
 
 renderer.setAnimationLoop(animate);
 
+window.__worldLoaded = true;
+
 // リサイズ
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;

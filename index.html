@@ -21,8 +21,8 @@
           指でドラッグして見回せます。
         </p>
         <div class="start-buttons">
-          <button id="btn-walk" class="primary" onclick="this.textContent='読み込み中...'; document.getElementById('error-text').textContent += 'ボタンは押されました。JSが未接続です。\n'; document.getElementById('error-box').classList.remove('hidden');">歩いて見る</button>
-          <button id="btn-orbit" onclick="document.getElementById('error-text').textContent += 'ボタンは押されました。JSが未接続です。\n'; document.getElementById('error-box').classList.remove('hidden');">全体を見る</button>
+          <button id="btn-walk" class="primary">歩いて見る</button>
+          <button id="btn-orbit">全体を見る</button>
           <button id="btn-vr" class="hidden">VRで見る</button>
         </div>
         <p class="hint">スマホ: 1本指ドラッグで回転 / 2本指で移動</p>
@@ -68,16 +68,8 @@
       txt.textContent += 'Promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason) + '\n\n';
       box.classList.remove('hidden');
     });
-    // 5秒以内にボタンが有効化されない場合はタイムアウト表示
-    setTimeout(function () {
-      var box = document.getElementById('error-box');
-      var txt = document.getElementById('error-text');
-      if (!box || !txt) return;
-      if (box.classList.contains('hidden')) {
-        txt.textContent += 'タイムアウト: スクリプトが読み込まれていません。\nネットワーク(CDN)に失敗した可能性があります。\n\n';
-        box.classList.remove('hidden');
-      }
-    }, 5000);
+    // スクリプトが読み込まれたらフラグを立てる(タイムアウト判定用)
+    window.__worldLoaded = false;
   </script>
 
   <script type="importmap">
