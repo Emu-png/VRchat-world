@@ -249,34 +249,46 @@ cafeLights.forEach(([x, y, z]) => {
 // カフェ看板
 addText('CAFE', 1.4, '#ffd9a0', A.x, 4.6, 10.6);
 
-// ビルA外観: 7階建て(1F=カフェ, 2F=ダミー, 3F=カジノ, 4〜7F=オフィス)
-const winMat = new THREE.MeshStandardMaterial({ color: 0x1a2038, emissive: 0x2a3560, emissiveIntensity: 0.4 });
+// ===== 外観用ヘルパー(中空の建物) =====
 const officeMat = new THREE.MeshStandardMaterial({ color: 0x151a2e, roughness: 0.85 });
-const officeWin = new THREE.MeshStandardMaterial({ color: 0x223052, emissive: 0xffd77a, emissiveIntensity: 0.25, roughness: 0.4 });
-function buildingFloors(b, floors) {
-  // floors: [{y0, y1, mat}] 各階の外壁
-  floors.forEach((f) => {
-    const h = f.y1 - f.y0;
-    box(b.w, h, b.d, f.mat, b.x, (f.y0 + f.y1) / 2, b.z, { cast: false });
-  });
+const officeWin = new THREE.MeshStandardMaterial({ color: 0x223052, emissive: 0xffd77a, emissiveIntensity: 0.35, roughness: 0.4 });
+const facadeMat = new THREE.MeshStandardMaterial({ color: 0x1b2340, roughness: 0.9 });
+
+// 建物の外壁を4枚の壁として作る(中空)。窓の帯は壁の面に埋め込む
+function buildingShell(b, y0, y1, wallMat, winMat, opts = {}) {
+  const h = y1 - y0;
+  const cy = (y0 + y1) / 2;
+  const t = 0.25; // 壁の厚み
+  // 前後
+  box(b.w, h, t, wallMat, b.x, cy, b.z + b.d / 2, { cast: false });
+  box(b.w, h, t, wallMat, b.x, cy, b.z - b.d / 2, { cast: false });
+  // 左右
+  box(t, h, b.d, wallMat, b.x - b.w / 2, cy, b.z, { cast: false });
+  box(t, h, b.d, wallMat, b.x + b.w / 2, cy, b.z, { cast: false });
+
+  // 窓の帯(前後左右)
+  if (winMat) {
+    const winH = Math.min(1.4, h * 0.45);
+    const winY = cy;
+    box(b.w * 0.86, winH, 0.06, winMat, b.x, winY, b.z + b.d / 2 + 0.14, { cast: false });
+    box(b.w * 0.86, winH, 0.06, winMat, b.x, winY, b.z - b.d / 2 - 0.14, { cast: false });
+    box(0.06, winH, b.d * 0.86, winMat, b.x - b.w / 2 - 0.14, winY, b.z, { cast: false });
+    box(0.06, winH, b.d * 0.86, winMat, b.x + b.w / 2 + 0.14, winY, b.z, { cast: false });
+  }
+  // 床スラブ(階の区切り)
+  if (opts.slab) {
+    box(b.w, 0.15, b.d, facadeMat, b.x, y1, b.z, { cast: false });
+  }
 }
+
+// ビルA: 7階建て
+// 2F(4.0-7.0)
+buildingShell(A, 4.0, 7.0, facadeMat, officeWin, { slab: true });
+// 3Fカジノ(7.0-11.0)は内装済みなので外壁は内装の壁を使う
 // 4〜7F オフィス(3m刻み)
-const A_FLOORS = [
-  { y0: 4.0, y1: 7.0, mat: officeMat },
-  { y0: 7.0, y1: 10.0, mat: officeMat },   // 3Fカジノは内装で別途
-  { y0: 11.0, y1: 14.0, mat: officeMat },
-  { y0: 14.0, y1: 17.0, mat: officeMat },
-  { y0: 17.0, y1: 20.0, mat: officeMat },
-  { y0: 20.0, y1: 23.0, mat: officeMat },
-];
-buildingFloors(A, A_FLOORS);
-// 窓の帯(4〜7F)
-for (let i = 0; i < 6; i++) {
-  const y = 12.6 + i * 3;
-  box(A.w * 0.86, 1.3, 0.06, officeWin, A.x, y, 10.06, { cast: false });
-  box(A.w * 0.86, 1.3, 0.06, officeWin, A.x, y, -10.06, { cast: false });
-  box(0.06, 1.3, A.d * 0.86, officeWin, -19.06, y, A.z, { cast: false });
-  box(0.06, 1.3, A.d * 0.86, officeWin, -8.94, y, A.z, { cast: false });
+for (let f = 0; f < 4; f++) {
+  const y0 = 11.0 + f * 3.0;
+  buildingShell(A, y0, y0 + 3.0, facadeMat, officeWin, { slab: true });
 }
 // 屋上は23mへ
 const A_TOP = 23.0;
@@ -295,48 +307,49 @@ box(A.w, 4, 0.1, mat.glass, A.x, 9, 10, { cast: false });
 box(A.w, 0.15, 0.2, mat.neonGold, A.x, 11.05, 10.1);
 box(A.w, 0.15, 0.2, mat.neonGold, A.x, 6.95, 10.1);
 
-// カジノ内装: ルーレットテーブル
+// カジノ内装(床 y=7.05 基準)
+const C_FLOOR = 7.05;
 function casinoTable(x, z) {
   const table = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 24), new THREE.MeshStandardMaterial({ color: 0x0d3b2e, roughness: 0.5 }));
-  table.position.set(x, 0.95 + 7, z);
+  table.position.set(x, C_FLOOR + 0.95, z);
   table.castShadow = true;
   scene.add(table);
-  box(0.3, 0.95, 0.3, mat.metal, x, 0.47 + 7, z);
+  box(0.3, 0.95, 0.3, mat.metal, x, C_FLOOR + 0.47, z);
   // 縁
   const rim = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.06, 8, 24), mat.neonGold);
   rim.rotation.x = Math.PI / 2;
-  rim.position.set(x, 1.01 + 7, z);
+  rim.position.set(x, C_FLOOR + 1.01, z);
   scene.add(rim);
 }
-casinoTable(-9, 4);
-casinoTable(-5, 4);
-casinoTable(-7, -4);
+casinoTable(-14, 4);
+casinoTable(-11, 4);
+casinoTable(-13, -4);
 
 // スロットマシン列(奥壁)
 for (let i = 0; i < 5; i++) {
-  const x = -11 + i * 1.9;
-  box(1.0, 1.7, 0.7, new THREE.MeshStandardMaterial({ color: 0x1a1030, roughness: 0.5, metalness: 0.4 }), x, 7.9, -9.4);
-  box(0.8, 0.5, 0.02, mat.neonCyan, x, 8.3, -9.02);
-  box(0.6, 0.3, 0.02, mat.neonPink, x, 7.8, -9.02);
+  const x = -17 + i * 1.9;
+  box(1.0, 1.7, 0.7, new THREE.MeshStandardMaterial({ color: 0x1a1030, roughness: 0.5, metalness: 0.4 }), x, C_FLOOR + 0.85, -9.2);
+  box(0.8, 0.5, 0.02, mat.neonCyan, x, C_FLOOR + 1.25, -8.82);
+  box(0.6, 0.3, 0.02, mat.neonPink, x, C_FLOOR + 0.75, -8.82);
 }
 // バーカウンター
-box(5, 1.1, 0.9, new THREE.MeshStandardMaterial({ color: 0x120a1e, roughness: 0.4, metalness: 0.5 }), -9, 7.6, 8);
-box(5, 0.1, 1.0, mat.neonPink, -9, 8.2, 8);
+box(5, 1.1, 0.9, new THREE.MeshStandardMaterial({ color: 0x120a1e, roughness: 0.4, metalness: 0.5 }), -15, C_FLOOR + 0.55, 8);
+box(5, 0.1, 1.0, mat.neonPink, -15, C_FLOOR + 1.15, 8);
 // ラウンジソファ
-box(2.5, 0.5, 0.9, new THREE.MeshStandardMaterial({ color: 0x4a1f3a, roughness: 0.8 }), -4, 7.3, 6);
+box(2.5, 0.5, 0.9, new THREE.MeshStandardMaterial({ color: 0x4a1f3a, roughness: 0.8 }), -10.5, C_FLOOR + 0.25, 6);
 
 // カジノ照明(ネオン)
 const casinoLight1 = new THREE.PointLight(0xff2f8f, 30, 18, 2);
-casinoLight1.position.set(-13, 10, 2);
+casinoLight1.position.set(-13, C_FLOOR + 3.2, 2);
 scene.add(casinoLight1);
 const casinoLight2 = new THREE.PointLight(0x2fd8ff, 30, 18, 2);
-casinoLight2.position.set(-16, 10, -6);
+casinoLight2.position.set(-16, C_FLOOR + 3.2, -6);
 scene.add(casinoLight2);
 // 天井のネオンリング
 for (let i = 0; i < 3; i++) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 8, 24), mat.neonPink);
   ring.rotation.x = Math.PI / 2;
-  ring.position.set(-17 + i * 3, 10.8, 0);
+  ring.position.set(-17 + i * 3, C_FLOOR + 3.6, 0);
   scene.add(ring);
 }
 
@@ -415,27 +428,10 @@ convLights.forEach(([x, y, z]) => {
 addText('CONVENIENCE', 1.0, '#a8f0c8', B.x, 4.6, 10.6);
 
 // ビルB外観: 10階建て(1F=コンビニ, 2〜9F=オフィス, 10F=屋上)
-// 2F〜3Fは屋上への階段用に中を空ける
-box(B.w, 3, B.d, mat.dummy, B.x, 5.5, B.z, { cast: false });
-// 4〜9F オフィス
-const B_FLOORS = [
-  { y0: 11.0, y1: 14.0 },
-  { y0: 14.0, y1: 17.0 },
-  { y0: 17.0, y1: 20.0 },
-  { y0: 20.0, y1: 23.0 },
-  { y0: 23.0, y1: 26.0 },
-  { y0: 26.0, y1: 29.0 },
-];
-B_FLOORS.forEach((f) => {
-  box(B.w, f.y1 - f.y0, B.d, officeMat, B.x, (f.y0 + f.y1) / 2, B.z, { cast: false });
-});
-// 窓の帯
-for (let i = 0; i < 8; i++) {
-  const y = 12.6 + i * 3;
-  box(B.w * 0.86, 1.3, 0.06, officeWin, B.x, y, 10.06, { cast: false });
-  box(B.w * 0.86, 1.3, 0.06, officeWin, B.x, y, -10.06, { cast: false });
-  box(0.06, 1.3, B.d * 0.86, officeWin, 19.06, y, B.z, { cast: false });
-  box(0.06, 1.3, B.d * 0.86, officeWin, 8.94, y, B.z, { cast: false });
+// 2F〜9Fを中空の外壁で作る(階段が通れるように)
+for (let f = 0; f < 8; f++) {
+  const y0 = 4.0 + f * 3.0;
+  buildingShell(B, y0, y0 + 3.0, facadeMat, officeWin, { slab: true });
 }
 
 // 屋上B(プレイヤー可) — 10階建ての屋上(29m)
@@ -517,7 +513,8 @@ addText('ELEVATOR', 0.6, '#9fd4ff', ELEV_A.x, 3.3, ELEV_A.z + 1.1);
 
 // ===================== 階段(コンビニ 1F → 屋上 11.2m) =====================
 // ビルB内の西側をジグザグに上る
-const STAIR = { x: 10.1, z: 9.0, w: 1.4, rise: 0.28, run: 0.5 };
+// ビルB内の西側(コンビニ奥)にジグザグ階段。外壁の内側に収める
+const STAIR = { x: 10.4, z: 8.2, w: 1.2, rise: 0.28, run: 0.45 };
 const STAIR_TOP = 29.0;
 const stairSteps = Math.ceil((STAIR_TOP - 0.1) / STAIR.rise);
 let sx = STAIR.x, sz = STAIR.z, dir = 1;
@@ -525,10 +522,10 @@ for (let i = 0; i < stairSteps; i++) {
   const y = 0.1 + i * STAIR.rise;
   box(STAIR.w, 0.12, STAIR.run, mat.metal, sx, y, sz);
   sz += dir * STAIR.run;
-  // ジグザグ: 6段ごとに折り返す(3.0m の範囲で収める)
-  if (i % 6 === 5) { dir *= -1; sx += (dir > 0 ? -STAIR.w : STAIR.w); }
+  // ジグザグ: 7段ごとに折り返す(建物内の z=-8..9 に収める)
+  if (i % 7 === 6) { dir *= -1; sx += (dir > 0 ? -STAIR.w : STAIR.w); }
 }
-addText('↑ 屋上へ', 0.6, '#ffcf5c', STAIR.x + 1.0, 1.8, STAIR.z + 0.4);
+addText('↑ 屋上へ', 0.6, '#ffcf5c', STAIR.x + 0.9, 1.8, STAIR.z - 0.6);
 
 // ===================== 遠景ビル群 =====================
 function distantBuilding(x, z, w, h, d) {
@@ -619,7 +616,7 @@ function updateLocation() {
     else label = 'ビルA 屋上(装飾)';
   } else if (p.x > 9 && p.x < 19 && p.z > -10 && p.z < 10) {
     if (p.y < 4) label = 'コンビニ (1F)';
-    else if (p.y < 28) label = '階段(ビルB)';
+    else if (p.y < 28.5) label = '階段(ビルB)';
     else label = '屋上 (夜景)';
   }
   el.textContent = label;
@@ -653,8 +650,8 @@ function startOrbit() {
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('joystick').classList.add('hidden');
-  camera.position.set(46, 34, 52);
-  orbit.target.set(0, 12, 0);
+  camera.position.set(52, 40, 60);
+  orbit.target.set(0, 14, 0);
   orbit.update();
 }
 
@@ -779,8 +776,8 @@ function floorHeightAt(p) {
   }
   // ビルB
   if (inBuilding(BLD_B, p)) {
-    if (p.y > 27.0) return ROOF_B_Y; // 屋上(10F)
-    if (p.y > 3.5) return 4.05;      // 2F(ダミー床)
+    if (p.y > 27.5) return ROOF_B_Y; // 屋上(10F)
+    if (p.y > 3.5) return 4.05;      // 2F以降は階段(ランプで上書き)
     return 0.05;                     // コンビニ 1F
   }
   // 街路
@@ -789,11 +786,8 @@ function floorHeightAt(p) {
 
 // 階段(コンビニ1F → 屋上)の範囲にいるか
 function stairRampHeight(p) {
-  const x0 = STAIR.x - STAIR.w / 2 - 0.5;
-  const x1 = STAIR.x + STAIR.w * 3 + 0.5;
-  if (p.x < x0 || p.x > x1) return null;
-  if (p.z < STAIR.z - 3.4 || p.z > STAIR.z + 0.6) return null;
-  // 段の並びに沿って高さを推定(簡易: ジグザグの各段の最寄り)
+  // 階段はビルB内の西側(1F〜屋上まで全高)なので、ビルB内ならどこでも段の高さを返す
+  if (!inBuilding(BLD_B, p)) return null;
   let best = null;
   let bestD = Infinity;
   let sx2 = STAIR.x, sz2 = STAIR.z, dir2 = 1;
@@ -802,9 +796,9 @@ function stairRampHeight(p) {
     const d = Math.hypot(p.x - sx2, p.z - sz2);
     if (d < bestD) { bestD = d; best = y; }
     sz2 += dir2 * STAIR.run;
-    if (i % 6 === 5) { dir2 *= -1; sx2 += (dir2 > 0 ? -STAIR.w : STAIR.w); }
+    if (i % 7 === 6) { dir2 *= -1; sx2 += (dir2 > 0 ? -STAIR.w : STAIR.w); }
   }
-  if (bestD > 2.2) return null;
+  if (bestD > 3.0) return null;
   return best;
 }
 
@@ -870,13 +864,8 @@ function updateWalk(dt) {
   let floor = floorHeightAt(p);
   const ramp = stairRampHeight(p);
   if (ramp !== null) {
-    // 階段上の高さ
-    const stairY = Math.max(floor, ramp + 0.12);
-    if (p.y > floor + 0.3) {
-      const eye = 1.6;
-      p.y += ((stairY + eye) - p.y) * Math.min(1, 12 * dt);
-      return;
-    }
+    // 階段の段の高さを足場として扱う
+    floor = Math.max(floor, ramp + 0.06);
   }
 
   // 歩行の高さ
@@ -928,6 +917,6 @@ window.addEventListener('resize', () => {
 });
 
 // 初期表示(オービットでプレビュー)
-camera.position.set(46, 34, 52);
-orbit.target.set(0, 12, 0);
+camera.position.set(52, 40, 60);
+orbit.target.set(0, 14, 0);
 orbit.update();
