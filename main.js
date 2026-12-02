@@ -222,10 +222,10 @@ box(2.2, 0.7, 0.2, new THREE.MeshStandardMaterial({ color: 0x6b4a8a, roughness: 
 box(3, 1.8, 0.08, new THREE.MeshStandardMaterial({ color: 0xf0f0e8, roughness: 0.9 }), -11.8, 1.6, 0, { rotY: Math.PI / 2 });
 
 // 観葉植物
-function plant(x, z) {
-  box(0.5, 0.4, 0.5, new THREE.MeshStandardMaterial({ color: 0x4a3424 }), x, 0.2, z);
+function plant(x, z, baseY = 0) {
+  box(0.5, 0.4, 0.5, new THREE.MeshStandardMaterial({ color: 0x4a3424 }), x, baseY + 0.2, z);
   const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), mat.plant);
-  leaves.position.set(x, 0.95, z);
+  leaves.position.set(x, baseY + 0.95, z);
   leaves.castShadow = true;
   scene.add(leaves);
 }
@@ -249,11 +249,37 @@ cafeLights.forEach(([x, y, z]) => {
 // カフェ看板
 addText('CAFE', 1.4, '#ffd9a0', A.x, 4.6, 10.6);
 
-// 2F(ダミー)
-box(A.w, 3, A.d, mat.dummy, A.x, 5.5, A.z, { cast: false });
-// 2Fの窓(外観)
+// ビルA外観: 7階建て(1F=カフェ, 2F=ダミー, 3F=カジノ, 4〜7F=オフィス)
 const winMat = new THREE.MeshStandardMaterial({ color: 0x1a2038, emissive: 0x2a3560, emissiveIntensity: 0.4 });
-box(A.w * 0.9, 1.2, 0.05, winMat, A.x, 5.5, 10.05, { cast: false });
+const officeMat = new THREE.MeshStandardMaterial({ color: 0x151a2e, roughness: 0.85 });
+const officeWin = new THREE.MeshStandardMaterial({ color: 0x223052, emissive: 0xffd77a, emissiveIntensity: 0.25, roughness: 0.4 });
+function buildingFloors(b, floors) {
+  // floors: [{y0, y1, mat}] 各階の外壁
+  floors.forEach((f) => {
+    const h = f.y1 - f.y0;
+    box(b.w, h, b.d, f.mat, b.x, (f.y0 + f.y1) / 2, b.z, { cast: false });
+  });
+}
+// 4〜7F オフィス(3m刻み)
+const A_FLOORS = [
+  { y0: 4.0, y1: 7.0, mat: officeMat },
+  { y0: 7.0, y1: 10.0, mat: officeMat },   // 3Fカジノは内装で別途
+  { y0: 11.0, y1: 14.0, mat: officeMat },
+  { y0: 14.0, y1: 17.0, mat: officeMat },
+  { y0: 17.0, y1: 20.0, mat: officeMat },
+  { y0: 20.0, y1: 23.0, mat: officeMat },
+];
+buildingFloors(A, A_FLOORS);
+// 窓の帯(4〜7F)
+for (let i = 0; i < 6; i++) {
+  const y = 12.6 + i * 3;
+  box(A.w * 0.86, 1.3, 0.06, officeWin, A.x, y, 10.06, { cast: false });
+  box(A.w * 0.86, 1.3, 0.06, officeWin, A.x, y, -10.06, { cast: false });
+  box(0.06, 1.3, A.d * 0.86, officeWin, -19.06, y, A.z, { cast: false });
+  box(0.06, 1.3, A.d * 0.86, officeWin, -8.94, y, A.z, { cast: false });
+}
+// 屋上は23mへ
+const A_TOP = 23.0;
 
 // 3F カジノ: y=7..11
 const casinoY = 9;
@@ -316,27 +342,26 @@ for (let i = 0; i < 3; i++) {
 
 addText('CASINO', 1.2, '#ff8fd0', A.x, 11.8, 10.6);
 
-// 屋上A(装飾のみ)
-const roofAY = 15.5;
-box(A.w, 0.2, A.d, mat.rooftopFloor, A.x, 11.1, A.z);
+// 屋上A(装飾のみ) — 7階建ての屋上
+box(A.w, 0.2, A.d, mat.rooftopFloor, A.x, A_TOP, A.z);
 // パラペット
-box(A.w, 0.8, 0.2, mat.buildingA, A.x, 11.5, 10);
-box(A.w, 0.8, 0.2, mat.buildingA, A.x, 11.5, -10);
-box(0.2, 0.8, A.d, mat.buildingA, -19, 11.5, A.z);
-box(0.2, 0.8, A.d, mat.buildingA, -9, 11.5, A.z);
+box(A.w, 0.8, 0.2, mat.buildingA, A.x, A_TOP + 0.4, 10);
+box(A.w, 0.8, 0.2, mat.buildingA, A.x, A_TOP + 0.4, -10);
+box(0.2, 0.8, A.d, mat.buildingA, -19, A_TOP + 0.4, A.z);
+box(0.2, 0.8, A.d, mat.buildingA, -9, A_TOP + 0.4, A.z);
 // 給水塔
 const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.2, 16), new THREE.MeshStandardMaterial({ color: 0x556070, roughness: 0.8 }));
-tank.position.set(-9, 12.3, -6);
+tank.position.set(-16, A_TOP + 1.2, -6);
 tank.castShadow = true;
 scene.add(tank);
 for (const [dx, dz] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) {
-  box(0.15, 1.2, 0.15, mat.metal, -9 + dx, 11.7, -6 + dz);
+  box(0.15, 1.2, 0.15, mat.metal, -16 + dx, A_TOP + 0.6, -6 + dz);
 }
 // 室外機
 for (let i = 0; i < 3; i++) {
-  box(1.2, 0.8, 0.6, new THREE.MeshStandardMaterial({ color: 0x4a5568, roughness: 0.7 }), -4 + i * 1.4, 11.6, 6);
+  box(1.2, 0.8, 0.6, new THREE.MeshStandardMaterial({ color: 0x4a5568, roughness: 0.7 }), -17 + i * 1.4, A_TOP + 0.5, 6);
 }
-addText('ROOF (装飾)', 0.9, '#8b96bd', A.x, 13.4, 8);
+addText('ROOF (装飾)', 0.9, '#8b96bd', A.x, A_TOP + 2.2, 8);
 
 // ===================== ビルB(コンビニ + 屋上) =====================
 // ビルB: x=2..12, z=-10..10
@@ -389,26 +414,45 @@ convLights.forEach(([x, y, z]) => {
 
 addText('CONVENIENCE', 1.0, '#a8f0c8', B.x, 4.6, 10.6);
 
-// 2F(ダミー)
+// ビルB外観: 10階建て(1F=コンビニ, 2〜9F=オフィス, 10F=屋上)
+// 2F〜3Fは屋上への階段用に中を空ける
 box(B.w, 3, B.d, mat.dummy, B.x, 5.5, B.z, { cast: false });
-box(B.w * 0.9, 1.2, 0.05, winMat, B.x, 5.5, 10.05, { cast: false });
+// 4〜9F オフィス
+const B_FLOORS = [
+  { y0: 11.0, y1: 14.0 },
+  { y0: 14.0, y1: 17.0 },
+  { y0: 17.0, y1: 20.0 },
+  { y0: 20.0, y1: 23.0 },
+  { y0: 23.0, y1: 26.0 },
+  { y0: 26.0, y1: 29.0 },
+];
+B_FLOORS.forEach((f) => {
+  box(B.w, f.y1 - f.y0, B.d, officeMat, B.x, (f.y0 + f.y1) / 2, B.z, { cast: false });
+});
+// 窓の帯
+for (let i = 0; i < 8; i++) {
+  const y = 12.6 + i * 3;
+  box(B.w * 0.86, 1.3, 0.06, officeWin, B.x, y, 10.06, { cast: false });
+  box(B.w * 0.86, 1.3, 0.06, officeWin, B.x, y, -10.06, { cast: false });
+  box(0.06, 1.3, B.d * 0.86, officeWin, 19.06, y, B.z, { cast: false });
+  box(0.06, 1.3, B.d * 0.86, officeWin, 8.94, y, B.z, { cast: false });
+}
 
-// 3F(ダミー) - ビルBはカジノなし
-box(B.w, 4, B.d, mat.dummy, B.x, 9, B.z, { cast: false });
-
-// 屋上B(プレイヤー可)
-const roofBY = 11.1;
-box(B.w, 0.2, B.d, mat.rooftopFloor, B.x, 11.1, B.z);
+// 屋上B(プレイヤー可) — 10階建ての屋上(29m)
+const B_TOP = 29.0;
+const roofBY = B_TOP;
+box(B.w, 0.2, B.d, mat.rooftopFloor, B.x, B_TOP, B.z);
 // 手すり
 function railing(x, z, w, d) {
   const h = 1.1;
-  box(w, 0.08, d, mat.metal, x, 11.2 + h, z);
-  box(w, 0.08, d, mat.metal, x, 11.2 + h * 0.5, z);
+  const base = B_TOP + 0.1;
+  box(w, 0.08, d, mat.metal, x, base + h, z);
+  box(w, 0.08, d, mat.metal, x, base + h * 0.5, z);
   // 支柱
   const count = Math.max(2, Math.floor(Math.max(w, d) / 2));
   for (let i = 0; i <= count; i++) {
-    if (w > d) box(0.06, h, 0.06, mat.metal, x - w / 2 + (w * i) / count, 11.2 + h / 2, z);
-    else box(0.06, h, 0.06, mat.metal, x, 11.2 + h / 2, z - d / 2 + (d * i) / count);
+    if (w > d) box(0.06, h, 0.06, mat.metal, x - w / 2 + (w * i) / count, base + h / 2, z);
+    else box(0.06, h, 0.06, mat.metal, x, base + h / 2, z - d / 2 + (d * i) / count);
   }
 }
 railing(B.x, 9.9, B.w, 0.1);
@@ -418,26 +462,26 @@ railing(9.1, 0, 0.1, B.d);
 
 // ベンチ
 function bench(x, z) {
-  box(2, 0.1, 0.6, mat.wood, x, 11.6, z);
-  box(0.1, 0.4, 0.5, mat.metal, x - 0.85, 11.35, z);
-  box(0.1, 0.4, 0.5, mat.metal, x + 0.85, 11.35, z);
+  box(2, 0.1, 0.6, mat.wood, x, B_TOP + 0.6, z);
+  box(0.1, 0.4, 0.5, mat.metal, x - 0.85, B_TOP + 0.35, z);
+  box(0.1, 0.4, 0.5, mat.metal, x + 0.85, B_TOP + 0.35, z);
 }
 bench(B.x, 8.6);
 bench(B.x + 2, -8.6);
 
 // 屋上の植栽
-plant(3, 8);
-plant(11, -8);
-plant(4, -8);
+plant(B.x - 1, 8, B_TOP + 0.1);
+plant(B.x + 2, -8, B_TOP + 0.1);
+plant(B.x - 2, -8, B_TOP + 0.1);
 
 // 屋上の照明(暖色のストリングライト)
-const roofLights = [[11, 12.4, 6], [17, 12.4, 6], [14, 12.4, -6]];
+const roofLights = [[B.x - 3, B_TOP + 1.3, 6], [B.x + 3, B_TOP + 1.3, 6], [B.x, B_TOP + 1.3, -6]];
 roofLights.forEach(([x, y, z]) => {
   const l = new THREE.PointLight(0xffd9a0, 14, 12, 2);
   l.position.set(x, y, z);
   scene.add(l);
 });
-addText('ROOFTOP VIEW', 1.0, '#bcd8ff', B.x, 13.6, 6);
+addText('ROOFTOP VIEW (10F)', 1.0, '#bcd8ff', B.x, B_TOP + 2.5, 6);
 
 // ===================== エレベーター(カフェ 1F → カジノ 3F) =====================
 // 操作パネルの近くに立ってタップ/クリックすると3Fへ移動する
@@ -474,7 +518,8 @@ addText('ELEVATOR', 0.6, '#9fd4ff', ELEV_A.x, 3.3, ELEV_A.z + 1.1);
 // ===================== 階段(コンビニ 1F → 屋上 11.2m) =====================
 // ビルB内の西側をジグザグに上る
 const STAIR = { x: 10.1, z: 9.0, w: 1.4, rise: 0.28, run: 0.5 };
-const stairSteps = Math.ceil(11.15 / STAIR.rise);
+const STAIR_TOP = 29.0;
+const stairSteps = Math.ceil((STAIR_TOP - 0.1) / STAIR.rise);
 let sx = STAIR.x, sz = STAIR.z, dir = 1;
 for (let i = 0; i < stairSteps; i++) {
   const y = 0.1 + i * STAIR.rise;
@@ -507,11 +552,11 @@ function distantBuilding(x, z, w, h, d) {
 
 const blinkers = [];
 const distBuildings = [
-  [-42, -30, 8, 40, 8], [-30, -34, 6, 55, 6], [-16, -32, 10, 48, 8],
-  [5, -35, 7, 60, 7], [22, -30, 9, 42, 9], [38, -34, 6, 50, 6],
-  [-52, -10, 8, 35, 10], [52, -12, 8, 45, 10],
-  [-36, 20, 10, 30, 8], [36, 22, 10, 38, 8],
-  [0, -45, 12, 70, 10],
+  [-48, -30, 8, 60, 8], [-32, -34, 6, 78, 6], [-16, -32, 10, 70, 8],
+  [5, -35, 7, 85, 7], [22, -30, 9, 62, 9], [42, -34, 6, 72, 6],
+  [-58, -10, 8, 55, 10], [58, -12, 8, 66, 10],
+  [-40, 20, 10, 48, 8], [40, 22, 10, 58, 8],
+  [0, -45, 12, 95, 10],
 ];
 distBuildings.forEach(([x, z, w, h, d]) => {
   blinkers.push(distantBuilding(x, z, w, h, d));
@@ -522,9 +567,9 @@ function neonSign(x, y, z, color, w, h) {
   const m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.8 });
   box(w, h, 0.2, m, x, y, z, { cast: false });
 }
-neonSign(-16, 20, -26.5, 0xff4fa0, 3, 6);
-neonSign(5, 26, -31.5, 0x4fe8ff, 2.5, 5);
-neonSign(22, 18, -25.5, 0xffcf5c, 4, 3);
+neonSign(-16, 30, -26.5, 0xff4fa0, 3, 6);
+neonSign(5, 40, -31.5, 0x4fe8ff, 2.5, 5);
+neonSign(22, 26, -25.5, 0xffcf5c, 4, 3);
 
 // ===================== 制御: モード切替 =====================
 const mode = { type: 'none' };
@@ -574,7 +619,7 @@ function updateLocation() {
     else label = 'ビルA 屋上(装飾)';
   } else if (p.x > 9 && p.x < 19 && p.z > -10 && p.z < 10) {
     if (p.y < 4) label = 'コンビニ (1F)';
-    else if (p.y < 11) label = '階段(ビルB)';
+    else if (p.y < 28) label = '階段(ビルB)';
     else label = '屋上 (夜景)';
   }
   el.textContent = label;
@@ -608,8 +653,8 @@ function startOrbit() {
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('joystick').classList.add('hidden');
-  camera.position.set(40, 30, 46);
-  orbit.target.set(0, 8, 0);
+  camera.position.set(46, 34, 52);
+  orbit.target.set(0, 12, 0);
   orbit.update();
 }
 
@@ -714,7 +759,7 @@ const BLD_A = { x0: -19, x1: -9, z0: -10, z1: 10 };
 // ビルB(コンビニ1F / 屋上)
 const BLD_B = { x0: 9, x1: 19, z0: -10, z1: 10 };
 // 屋上Bの床
-const ROOF_B_Y = 11.15;
+const ROOF_B_Y = 29.0;
 // エレベーターの操作パネル位置(近づくと3Fへ)
 const ELEV_PANEL_1F = { x: ELEV_A.x - 1.25, z: ELEV_A.z + 0.95 };
 const ELEV_PANEL_3F = { x: ELEV_A.x - 1.25, z: ELEV_A.z + 0.95 };
@@ -734,7 +779,7 @@ function floorHeightAt(p) {
   }
   // ビルB
   if (inBuilding(BLD_B, p)) {
-    if (p.y > 10.5) return ROOF_B_Y; // 屋上
+    if (p.y > 27.0) return ROOF_B_Y; // 屋上(10F)
     if (p.y > 3.5) return 4.05;      // 2F(ダミー床)
     return 0.05;                     // コンビニ 1F
   }
@@ -883,6 +928,6 @@ window.addEventListener('resize', () => {
 });
 
 // 初期表示(オービットでプレビュー)
-camera.position.set(40, 30, 46);
-orbit.target.set(0, 8, 0);
+camera.position.set(46, 34, 52);
+orbit.target.set(0, 12, 0);
 orbit.update();
