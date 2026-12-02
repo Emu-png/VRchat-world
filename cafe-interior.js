@@ -145,7 +145,7 @@ function cbox(w, h, d, material, x, y, z, rotY = 0) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   m.position.set(x, CF + y, z);
   if (rotY) m.rotation.y = rotY;
-  m.castShadow = true;
+  m.castShadow = false;
   m.receiveShadow = true;
   scene.add(m);
   return m;
@@ -179,9 +179,9 @@ cbox(0.24, 0.24, 19.6, cafeMat.beam, -14, 3.78, 0);
 // 壁: 奥(z=-10)は木のスラット壁
 cbox(9.6, 3.9, 0.18, cafeMat.wallWood, -14, 1.95, -9.9);
 // 木のスラット(縦格子)
-for (let i = 0; i < 40; i++) {
-  const x = -18.6 + i * 0.24;
-  cbox(0.05, 3.2, 0.08, cafeMat.darkWood, x, 1.7, -9.75);
+for (let i = 0; i < 16; i++) {
+  const x = -18.5 + i * 0.6;
+  cbox(0.08, 3.2, 0.08, cafeMat.darkWood, x, 1.7, -9.75);
 }
 // 左壁(x=-19)は漆喰
 cbox(0.18, 3.9, 19.6, cafeMat.plaster, -18.95, 1.95, 0);
@@ -252,7 +252,6 @@ function barStool(x, z) {
   // 座面(革)
   const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.07, 16), cafeMat.leather);
   seat.position.set(x, CF + 0.72, z);
-  seat.castShadow = true;
   scene.add(seat);
   // 背もたれ(木のアーチ)
   const back = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 8, 16, Math.PI), cafeMat.chairWood);
@@ -288,12 +287,10 @@ function chair(x, z, rotY = 0, leather = cafeMat.leatherDark) {
   // 座面
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.05, 0.44), leather);
   seat.position.set(0, 0.45, 0);
-  seat.castShadow = true;
   g.add(seat);
   // 背もたれ
   const back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.45, 0.05), leather);
   back.position.set(0, 0.7, -0.2);
-  back.castShadow = true;
   g.add(back);
   // 背もたれ枠(木)
   const backFrame = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.06), cafeMat.chairWood);
@@ -303,7 +300,6 @@ function chair(x, z, rotY = 0, leather = cafeMat.leatherDark) {
   for (const [dx, dz] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.04), cafeMat.chairWood);
     leg.position.set(dx, 0.22, dz);
-    leg.castShadow = true;
     g.add(leg);
   }
   // 肘掛け
@@ -337,13 +333,11 @@ function loungeChair(x, z, rotY = 0, material = cafeMat.leatherTan) {
   // 座面
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.14, 0.7), material);
   seat.position.set(0, 0.42, 0);
-  seat.castShadow = true;
   g.add(seat);
   // 背もたれ
   const back = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.62, 0.12), material);
   back.position.set(0, 0.72, -0.3);
   back.rotation.x = -0.15;
-  back.castShadow = true;
   g.add(back);
   // 肘掛け
   for (const sx of [-1, 1]) {
@@ -369,7 +363,6 @@ loungeChair(-16.0, -3.5, -Math.PI / 2, cafeMat.leatherRed);
 function roundTable(x, z, r = 0.45) {
   const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 20), cafeMat.tableWood);
   top.position.set(x, CF + 0.6, z);
-  top.castShadow = true;
   scene.add(top);
   const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 8), cafeMat.blackMetal);
   leg.position.set(x, CF + 0.3, z);
@@ -386,12 +379,10 @@ function leatherSofa(x, z, w = 2.2, rotY = 0) {
   const g = new THREE.Group();
   const seat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, 0.85), cafeMat.leather);
   seat.position.set(0, 0.4, 0);
-  seat.castShadow = true;
   g.add(seat);
   // 背もたれ
   const back = new THREE.Mesh(new THREE.BoxGeometry(w, 0.55, 0.16), cafeMat.leather);
   back.position.set(0, 0.72, -0.35);
-  back.castShadow = true;
   g.add(back);
   // 背もたれクッション
   const cushion = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 0.3, 0.08), cafeMat.leatherDark);
@@ -401,7 +392,6 @@ function leatherSofa(x, z, w = 2.2, rotY = 0) {
   for (const sx of [-1, 1]) {
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.85), cafeMat.leather);
     arm.position.set(sx * (w / 2 - 0.07), 0.5, 0);
-    arm.castShadow = true;
     g.add(arm);
   }
   // 脚
@@ -441,10 +431,10 @@ function bookshelf(x, z, w, h, rotY = 0, shelves = 5) {
   // 本(ランダム)
   for (let i = 0; i < shelves; i++) {
     const y = (i / shelves) * h + 0.1;
-    const count = Math.floor(w / 0.08);
+    const count = Math.floor(w / 0.16);
     let curX = -w / 2 + 0.08;
     for (let k = 0; k < count; k++) {
-      const bw = 0.04 + Math.random() * 0.03;
+      const bw = 0.06 + Math.random() * 0.04;
       const bh = 0.18 + Math.random() * 0.1;
       if (curX + bw > w / 2 - 0.05) break;
       const book = new THREE.Mesh(
@@ -454,7 +444,7 @@ function bookshelf(x, z, w, h, rotY = 0, shelves = 5) {
       book.position.set(curX + bw / 2, y + bh / 2, 0.15);
       book.rotation.z = (Math.random() - 0.5) * 0.05;
       g.add(book);
-      curX += bw + 0.005;
+      curX += bw + 0.03;
     }
   }
   g.position.set(x, CF, z);
@@ -503,20 +493,18 @@ function bigPlant(x, z, scale = 1) {
   // 鉢
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.3 * scale, 0.24 * scale, 0.5 * scale, 12), cafeMat.terracotta);
   pot.position.set(x, CF + 0.25 * scale, z);
-  pot.castShadow = true;
   scene.add(pot);
   // 幹
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * scale, 0.05 * scale, 1.6 * scale, 8), cafeMat.darkWood);
   trunk.position.set(x, CF + 1.1 * scale, z);
   scene.add(trunk);
   // 葉(複数の球)
-  for (let i = 0; i < 7; i++) {
-    const r = (0.25 + Math.random() * 0.3) * scale;
+  for (let i = 0; i < 4; i++) {
+    const r = (0.3 + Math.random() * 0.3) * scale;
     const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), i % 2 ? cafeMat.leaf : cafeMat.leafDark);
     const ang = (i / 7) * Math.PI * 2;
     const rad = 0.3 * scale * (0.4 + Math.random() * 0.8);
     leaf.position.set(x + Math.cos(ang) * rad, CF + (1.4 + Math.random() * 0.9) * scale, z + Math.sin(ang) * rad);
-    leaf.castShadow = true;
     scene.add(leaf);
   }
 }
@@ -548,11 +536,15 @@ function pendantLamp(x, z, y, type = 'cone') {
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), cafeMat.bulb);
   bulb.position.set(x, y - 0.04, z);
   scene.add(bulb);
-  // 実照明
-  const light = new THREE.PointLight(0xffc880, 9, 7, 2);
-  light.position.set(x, y - 0.15, z);
-  scene.add(light);
+  // 実照明は数を絞る(軽量化): 最初の3灯のみ
+  if (pendantLightCount < 3) {
+    const light = new THREE.PointLight(0xffc880, 7, 6, 2);
+    light.position.set(x, y - 0.15, z);
+    scene.add(light);
+    pendantLightCount++;
+  }
 }
+let pendantLightCount = 0;
 // カウンター上のペンダント(3灯)
 pendantLamp(-17.0, -8.0, CF + 2.7, 'cone');
 pendantLamp(-14.5, -8.0, CF + 2.7, 'dome');
@@ -594,9 +586,7 @@ function wallSconce(x, z, rotY) {
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.08, 0.16, 12, 1, true), cafeMat.lampShadeAmber);
   shade.position.set(0.3, 0.1, 0);
   g.add(shade);
-  const light = new THREE.PointLight(0xffb060, 5, 4, 2);
-  light.position.set(0.3, 0.1, 0);
-  g.add(light);
+  // ウォールソコンは発光のみ(実ライトなしで軽量化)
   g.position.set(x, CF + 2.2, z);
   g.rotation.y = rotY;
   scene.add(g);

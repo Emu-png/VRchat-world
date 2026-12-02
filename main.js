@@ -13,10 +13,12 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 // ===================== 基本設定 =====================
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.0 : 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// モバイル性能を優先して影はオフ(軽量化)
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+renderer.shadowMap.enabled = !isMobile;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 renderer.xr.enabled = true;
@@ -34,13 +36,7 @@ scene.add(hemi);
 
 const moon = new THREE.DirectionalLight(0xaac4ff, 0.7);
 moon.position.set(-30, 60, -20);
-moon.castShadow = true;
-moon.shadow.mapSize.set(2048, 2048);
-moon.shadow.camera.left = -60;
-moon.shadow.camera.right = 60;
-moon.shadow.camera.top = 60;
-moon.shadow.camera.bottom = -60;
-moon.shadow.camera.far = 200;
+moon.castShadow = false;
 scene.add(moon);
 
 // ===================== マテリアル =====================
@@ -99,6 +95,7 @@ function makeWindowTexture() {
   return tex;
 }
 const windowTex = makeWindowTexture();
+const sharedWindowMat = new THREE.MeshStandardMaterial({ map: windowTex, emissiveMap: windowTex, emissive: 0xffffff, emissiveIntensity: 0.6, roughness: 0.9 });
 
 // ===================== ヘルパー =====================
 function box(w, h, d, material, x, y, z, opts = {}) {
@@ -190,7 +187,9 @@ box(A.w, 0.1, A.d, mat.dummy, A.x, 4.0, A.z); // 2F床
 box(A.w, 4, 0.1, new THREE.MeshStandardMaterial({ color: 0x1b2340, roughness: 0.9 }), A.x, 2, -10.05, { cast: false });
 
 // カフェ内装(作り込み)
-window.buildCafeInterior(THREE, scene, addText);
+const cafeGroup = new THREE.Group();
+scene.add(cafeGroup);
+window.buildCafeInterior(THREE, cafeGroup, addText);
 
 // カフェ看板
 addText('CAFE', 1.4, '#ffd9a0', A.x, 4.6, 10.6);
@@ -478,11 +477,8 @@ addText('↑ 屋上へ', 0.6, '#ffcf5c', STAIR.x + 0.9, 1.8, STAIR.z - 0.6);
 function distantBuilding(x, z, w, h, d) {
   const m = new THREE.MeshStandardMaterial({ color: 0x121833, roughness: 0.9 });
   const b = box(w, h, d, m, x, h / 2, z, { cast: false });
-  // 窓テクスチャの板を貼る
-  const tex = windowTex.clone();
-  tex.needsUpdate = true;
-  tex.repeat.set(w / 4, h / 8);
-  const faceMat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.6, roughness: 0.9 });
+  // 窓テクスチャの板を貼る(共有マテリアルで軽量化)
+  const faceMat = sharedWindowMat;
   // 前面
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), faceMat);
   face.position.set(x, h / 2, z + d / 2 + 0.01);
@@ -498,8 +494,6 @@ const blinkers = [];
 const distBuildings = [
   [-48, -30, 8, 60, 8], [-32, -34, 6, 78, 6], [-16, -32, 10, 70, 8],
   [5, -35, 7, 85, 7], [22, -30, 9, 62, 9], [42, -34, 6, 72, 6],
-  [-58, -10, 8, 55, 10], [58, -12, 8, 66, 10],
-  [-40, 20, 10, 48, 8], [40, 22, 10, 58, 8],
   [0, -45, 12, 95, 10],
 ];
 distBuildings.forEach(([x, z, w, h, d]) => {
@@ -850,6 +844,11 @@ function animate() {
   });
 
   if (mode.type === 'walk') updateLocation();
+
+  // 軽量化: カフェ内装はカメラが近いときだけ描画
+  const cp = camera.position;
+  const nearCafe = cp.x > -24 && cp.x < -4 && cp.z > -16 && cp.z < 16 && cp.y < 6;
+  cafeGroup.visible = nearCafe || mode.type === 'orbit';
 
   renderer.render(scene, camera);
 }
