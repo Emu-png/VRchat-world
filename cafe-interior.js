@@ -4,7 +4,10 @@
 //          + 木材の壁 + 植物 + 革張りチェア + 石床
 // ============================================================
 
-window.buildCafeInterior = function buildCafeInterior(THREE, scene, addText) {
+window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
+// 内装のオブジェクトは専用グループに入れて、まとめて表示/非表示できるようにする
+const scene = new THREE.Group();
+parent.add(scene);
 // ---------- テクスチャ生成 ----------
 function makeWoodTexture(base, grain, plank = 0.5) {
   const c = document.createElement('canvas');

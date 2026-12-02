@@ -11,12 +11,14 @@ import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
 // ===================== 基本設定 =====================
+// モバイル判定(描画設定より先に定義)
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.0 : 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 // モバイル性能を優先して影はオフ(軽量化)
-const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 renderer.shadowMap.enabled = !isMobile;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -600,8 +602,11 @@ function isTouchDevice() {
   return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 }
 
-document.getElementById('btn-walk').addEventListener('click', startWalk);
-document.getElementById('btn-orbit').addEventListener('click', startOrbit);
+// ボタン登録(要素が無くてもエラーで全体が止まらないように)
+const btnWalk = document.getElementById('btn-walk');
+const btnOrbit = document.getElementById('btn-orbit');
+if (btnWalk) btnWalk.addEventListener('click', startWalk);
+if (btnOrbit) btnOrbit.addEventListener('click', startOrbit);
 
 // VRボタン
 if ('xr' in navigator) {
@@ -687,6 +692,9 @@ joystickArea.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===================== アニメーション =====================
+// ローディングを解除(起動画面は操作可能な状態で表示される)
+document.getElementById('loading').classList.add('hidden');
+
 const clock = new THREE.Clock();
 const forward = new THREE.Vector3();
 const right = new THREE.Vector3();
@@ -853,6 +861,12 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+// 初期表示(オービットでプレビュー)
+camera.position.set(52, 40, 60);
+orbit.target.set(0, 14, 0);
+orbit.update();
+
+
 renderer.setAnimationLoop(animate);
 
 // リサイズ
@@ -862,7 +876,4 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// 初期表示(オービットでプレビュー)
-camera.position.set(52, 40, 60);
-orbit.target.set(0, 14, 0);
-orbit.update();
+
