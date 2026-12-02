@@ -73,7 +73,7 @@
     // スクリプトが読み込まれたらフラグを立てる(タイムアウト判定用)
     window.__worldLoaded = false;
     // ビルド識別用バージョン(更新確認用)
-    window.__BUILD = 'v15';
+    window.__BUILD = 'v16';
     var vEls = ['version', 'version-hud'];
     vEls.forEach(function (id) {
       var el = document.getElementById(id);
@@ -90,6 +90,7 @@
     }
   </script>
   <script src="cafe-interior.js"></script>
+  <script src="convenience-interior.js"></script>
   <script type="module" src="main.js"></script>
 </body>
 </html>

@@ -347,52 +347,12 @@ addText('ROOF (装飾)', 0.9, '#8b96bd', A.x, A_TOP + 2.2, 8);
 // ビルB: x=2..12, z=-10..10
 const B = { x: 13, z: 0, w: 9, d: 15 };
 
-// 1F コンビニ
-box(B.w, 0.1, B.d, mat.convFloor, B.x, 0.05, B.z);
+// 1F コンビニ — 内装は convenience-interior.js で作り込む
+// 2F床のみここで作る
 box(B.w, 0.1, B.d, mat.dummy, B.x, 4.0, B.z);
-
-box(B.w, 4, 0.2, mat.convWall, B.x, 2, -7.5);
-box(0.2, 4, B.d, mat.convWall, 17.5, 2, B.z);
-box(0.2, 4, B.d, mat.convWall, 8.5, 2, B.z);
-// 前面(z=10)はガラス + 自動ドア
-box(B.w, 4, 0.1, mat.glass, B.x, 2, 7.5, { cast: false });
-// 自動ドア(中央)
-box(2.0, 2.6, 0.08, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.3 }), B.x - 1, 1.3, 7.55, { cast: false });
-box(2.0, 2.6, 0.08, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.3 }), B.x + 1, 1.3, 7.55, { cast: false });
-
-// 棚
-function shelf(x, z) {
-  for (let i = 0; i < 4; i++) {
-    box(0.8, 0.05, 6, mat.metal, x, 0.4 + i * 0.5, z);
-    // 商品
-    for (let j = 0; j < 8; j++) {
-      const c = new THREE.Color().setHSL(Math.random(), 0.5, 0.55);
-      box(0.15, 0.25, 0.15, new THREE.MeshStandardMaterial({ color: c }), x - 0.2 + Math.random() * 0.4, 0.55 + i * 0.5, z - 2.8 + j * 0.7);
-    }
-  }
-}
-shelf(11.5, 2);
-shelf(14.5, 2);
-shelf(17, 2);
-
-// 冷蔵ケース
-box(0.8, 2.2, 4, new THREE.MeshStandardMaterial({ color: 0x1b2a24, roughness: 0.4 }), 11, 1.1, -6);
-box(0.05, 2.0, 3.8, new THREE.MeshStandardMaterial({ color: 0xd8ffe8, emissive: 0x9fffc8, emissiveIntensity: 0.8 }), 10.6, 1.1, -6);
-
-// レジカウンター
-box(3, 1.0, 0.8, mat.wood, 4.5, 0.5, 7.5);
-box(3, 0.1, 0.9, mat.convLight, 4.5, 1.05, 7.5);
-
-// 照明(蛍光灯)
-const convLights = [[11.5, 3.6, 4], [16.5, 3.6, 4], [14, 3.6, -4]];
-convLights.forEach(([x, y, z]) => {
-  const l = new THREE.PointLight(0xd8ffe8, 18, 14, 2);
-  l.position.set(x, y, z);
-  scene.add(l);
-  box(0.1, 0.05, 2.4, mat.convLight, x, y, z, { cast: false });
-});
-
-addText('CONVENIENCE', 1.0, '#a8f0c8', B.x, 4.6, 8.1);
+const convGroup = new THREE.Group();
+scene.add(convGroup);
+window.buildConvenienceInterior(THREE, convGroup, addText);
 
 // ビルB外観: 10階建て(1F=コンビニ, 2〜9F=オフィス, 10F=屋上)
 // 2F〜9Fを中空の外壁で作る(階段が通れるように)
