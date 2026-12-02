@@ -870,10 +870,8 @@ function animate() {
 
   if (mode.type === 'walk') updateLocation();
 
-  // 軽量化: カフェ内装はカメラが近いときだけ描画
-  const cp = camera.position;
-  const nearCafe = cp.x > -24 && cp.x < -4 && cp.z > -16 && cp.z < 16 && cp.y < 6;
-  cafeGroup.visible = nearCafe || mode.type === 'orbit';
+  // カフェ内装は常に表示(外から歩いているときも見えるように)
+  cafeGroup.visible = true;
 
   renderer.render(scene, camera);
 }
