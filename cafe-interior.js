@@ -258,7 +258,7 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
     glassCup: new THREE.MeshStandardMaterial({ color: 0xdfeef6, roughness: 0.02, metalness: 0.1, transparent: true, opacity: 0.3 }),
     coffee: new THREE.MeshStandardMaterial({ color: 0x2a1608, roughness: 0.15, metalness: 0.1 }),
     windowFrame: tiledMat(texWoodDark, 1, 1, { roughness: 0.6 }),
-    glassPane: new THREE.MeshStandardMaterial({ color: 0xa8d4e8, transparent: true, opacity: 0.1, roughness: 0.02, metalness: 0.4, side: THREE.DoubleSide }),
+    glassPane: new THREE.MeshStandardMaterial({ color: 0xc8e0f0, transparent: true, opacity: 0.05, roughness: 0.0, metalness: 0.05, side: THREE.DoubleSide, depthWrite: false }),
     books: new THREE.MeshStandardMaterial({ map: texBooks, roughness: 0.85 }),
     chalk: new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.95 }),
     blackboard: new THREE.MeshStandardMaterial({ color: 0x1a2420, roughness: 0.95 }),
@@ -374,8 +374,12 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
   for (let i = 1; i < 6; i++) {
     bx(0.07, 3.7, 0.1, M.windowFrame, -18.5 + i * 1.5, 1.95, 9.92);
   }
-  // ガラス(透明・反射弱め)
+  // ガラス(透明・反射弱め。外から店内が見えるよう極力透明に)
   bx(9.0, 3.7, 0.02, M.glassPane, -14, 1.95, 9.94);
+  // 前面の明かり漏れ(外から店内の灯りが分かるように)
+  const spill = new THREE.PointLight(0xffd0a0, 10, 10, 1.5);
+  spill.position.set(-14, CF + 1.6, 9.0);
+  scene.add(spill);
 
   // 窓の外の緑(写真1・2の植栽)
   for (let i = 0; i < 12; i++) {
@@ -1050,4 +1054,28 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
   for (let i = 0; i < 4; i++) {
     bx(0.3, 0.012, 0.002, M.chalk, -14.0, 0.55 - i * 0.08, -6.62, { rotY: 0.15 });
   }
+
+  // ============================================================
+  // 12. 反対側(カウンターと逆側)の明るさを補う照明
+  // ============================================================
+  // 中央〜手前側に均一に光を置く
+  const fillPositions = [
+    [-16.5, 3.0, 2.0], [-13.0, 3.0, 2.0], [-10.5, 3.0, 2.0],
+    [-16.5, 3.0, 6.5], [-13.0, 3.0, 6.5], [-10.5, 3.0, 6.5],
+    [-16.5, 3.0, -2.0], [-10.5, 3.0, -2.0],
+    [-14.0, 3.0, 8.5],
+  ];
+  fillPositions.forEach(([x, y, z]) => {
+    const l = new THREE.PointLight(0xffe0c0, 7, 9, 1.6);
+    l.position.set(x, CF + y, z);
+    scene.add(l);
+  });
+  // 天井面を光らせる(拡散光の代わり)
+  const glowCeil = new THREE.Mesh(
+    new THREE.PlaneGeometry(9.6, 19.6),
+    new THREE.MeshBasicMaterial({ color: 0x3a3020, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })
+  );
+  glowCeil.rotation.x = Math.PI / 2;
+  glowCeil.position.set(-14, CF + 3.97, 0);
+  scene.add(glowCeil);
 };

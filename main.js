@@ -601,8 +601,9 @@ function startWalk() {
   document.getElementById('joystick').classList.remove('hidden');
 
   // 開始位置: 街路上(カフェ前)
-  camera.position.set(0, 1.6, 18);
-  camera.lookAt(0, 2, 0);
+  // カフェ正面(街路)から始める
+  camera.position.set(-6, 1.6, 14);
+  camera.lookAt(-14, 2, 0);
   walk.velocity.set(0, 0, 0);
 
   // PCならポインタロック
