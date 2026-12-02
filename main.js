@@ -183,71 +183,18 @@ vendingMachine(-8.9, 7.2, 0x5aa8ff);
 const A = { x: -14, z: 0, w: 10, d: 20 };
 const floorH = 4; // 1F天井高
 
-// 1F カフェ
-const cafeY = 2;
-// 外壁(前面 z=10 側が開口)
-box(A.w, 0.1, A.d, mat.cafeFloor, A.x, 0.05, A.z);
+// 1F カフェ — 内装は cafe-interior.js で作り込む
+// ここでは床スラブと2F床のみ
 box(A.w, 0.1, A.d, mat.dummy, A.x, 4.0, A.z); // 2F床
+// 1Fの外殻(内装が壁を覆うため、外側からの見た目用の薄い壁のみ)
+box(A.w, 4, 0.1, new THREE.MeshStandardMaterial({ color: 0x1b2340, roughness: 0.9 }), A.x, 2, -10.05, { cast: false });
 
-// 壁: 奥(z=-10), 左(x=-19), 右(x=-9) は一部ガラス
-box(A.w, 4, 0.2, mat.cafeWall, A.x, 2, -10);
-box(0.2, 4, A.d, mat.cafeWall, -19, 2, A.z);
-// 前面(z=10): ガラス張り
-box(A.w, 4, 0.1, mat.glass, A.x, 2, 10, { cast: false });
-// 右側(x=-2)の一部ガラス
-box(0.1, 2.6, 6, mat.glass, -9, 1.3, 2, { cast: false });
-
-// カウンター
-box(7, 1.05, 0.8, mat.wood, A.x, 0.55, -7.5);
-box(7, 0.12, 0.9, mat.cafeWarm, A.x, 1.15, -7.5);
-
-// テーブル席
-function cafeTable(x, z) {
-  box(1.0, 0.08, 1.0, mat.wood, x, 0.75, z);
-  box(0.12, 0.75, 0.12, mat.metal, x, 0.38, z);
-  for (const [dx, dz] of [[-0.7, 0], [0.7, 0], [0, -0.7], [0, 0.7]]) {
-    box(0.45, 0.06, 0.45, mat.wood, x + dx, 0.45, z + dz);
-    box(0.08, 0.45, 0.08, mat.metal, x + dx, 0.22, z + dz);
-  }
-}
-cafeTable(-10, 4);
-cafeTable(-6.5, 6.5);
-cafeTable(-3.6, 4);
-
-// ソファ
-box(2.2, 0.5, 0.9, new THREE.MeshStandardMaterial({ color: 0x6b4a8a, roughness: 0.9 }), -10, 0.25, -3);
-box(2.2, 0.7, 0.2, new THREE.MeshStandardMaterial({ color: 0x6b4a8a, roughness: 0.9 }), -10, 0.85, -3.4);
-
-// 共有ボード
-box(3, 1.8, 0.08, new THREE.MeshStandardMaterial({ color: 0xf0f0e8, roughness: 0.9 }), -11.8, 1.6, 0, { rotY: Math.PI / 2 });
-
-// 観葉植物
-function plant(x, z, baseY = 0) {
-  box(0.5, 0.4, 0.5, new THREE.MeshStandardMaterial({ color: 0x4a3424 }), x, baseY + 0.2, z);
-  const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), mat.plant);
-  leaves.position.set(x, baseY + 0.95, z);
-  leaves.castShadow = true;
-  scene.add(leaves);
-}
-plant(-11.2, 8.6);
-plant(-2.8, -9);
-plant(-2.8, 9);
-
-// 店内照明
-const cafeLights = [
-  [-17, 3.5, -6], [-13.5, 3.5, 6], [-11, 3.5, 0],
-];
-cafeLights.forEach(([x, y, z]) => {
-  const l = new THREE.PointLight(0xffb060, 22, 14, 2);
-  l.position.set(x, y, z);
-  scene.add(l);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), mat.cafeWarm);
-  bulb.position.set(x, y, z);
-  scene.add(bulb);
-});
+// カフェ内装(作り込み)
+window.buildCafeInterior(THREE, scene, addText);
 
 // カフェ看板
 addText('CAFE', 1.4, '#ffd9a0', A.x, 4.6, 10.6);
+
 
 // ===== 外観用ヘルパー(中空の建物) =====
 const officeMat = new THREE.MeshStandardMaterial({ color: 0x151a2e, roughness: 0.85 });
@@ -480,8 +427,8 @@ roofLights.forEach(([x, y, z]) => {
 addText('ROOFTOP VIEW (10F)', 1.0, '#bcd8ff', B.x, B_TOP + 2.5, 6);
 
 // ===================== エレベーター(カフェ 1F → カジノ 3F) =====================
-// 操作パネルの近くに立ってタップ/クリックすると3Fへ移動する
-const ELEV_A = { x: -10.2, z: -8.4, w: 1.8, d: 1.8, y1: 0.05, y3: 7.05 };
+// カフェ右奥(x=-10.3, z=-8.6)に設置。操作パネルに近づくと3Fへ移動する
+const ELEV_A = { x: -10.3, z: -8.6, w: 1.7, d: 1.7, y1: 0.05, y3: 7.05 };
 box(ELEV_A.w, 0.06, ELEV_A.d, mat.metal, ELEV_A.x, 0.03, ELEV_A.z);
 // かご(内壁)
 box(0.08, 2.8, ELEV_A.d, mat.metal, ELEV_A.x - ELEV_A.w / 2, 1.4, ELEV_A.z);
