@@ -15,7 +15,17 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
 const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile });
+} catch (err) {
+  const box = document.getElementById('error-box');
+  if (box) {
+    document.getElementById('error-text').textContent = 'WebGL初期化失敗: ' + err.message;
+    box.classList.remove('hidden');
+  }
+  throw err;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.0 : 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 // モバイル性能を優先して影はオフ(軽量化)
@@ -413,10 +423,17 @@ function bench(x, z) {
 bench(B.x, 8.6);
 bench(B.x + 2, -8.6);
 
-// 屋上の植栽
-plant(B.x - 1, 8, B_TOP + 0.1);
-plant(B.x + 2, -8, B_TOP + 0.1);
-plant(B.x - 2, -8, B_TOP + 0.1);
+// 屋上の植栽(植木鉢 + 葉)
+function roofPlant(x, z, baseY) {
+  box(0.5, 0.4, 0.5, new THREE.MeshStandardMaterial({ color: 0x4a3424 }), x, baseY + 0.2, z);
+  const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), mat.plant);
+  leaves.position.set(x, baseY + 0.95, z);
+  leaves.castShadow = true;
+  scene.add(leaves);
+}
+roofPlant(B.x - 1, 8, B_TOP + 0.1);
+roofPlant(B.x + 2, -8, B_TOP + 0.1);
+roofPlant(B.x - 2, -8, B_TOP + 0.1);
 
 // 屋上の照明(暖色のストリングライト)
 const roofLights = [[B.x - 3, B_TOP + 1.3, 6], [B.x + 3, B_TOP + 1.3, 6], [B.x, B_TOP + 1.3, -6]];
