@@ -242,9 +242,9 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
     leatherRed: tiledMat(texLeatherRed, 1, 1, { roughness: 0.55 }),
     ironBlack: new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.45, metalness: 0.7 }),
     ironDark: new THREE.MeshStandardMaterial({ color: 0x24201c, roughness: 0.55, metalness: 0.6 }),
-    shadeCream: new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffd9a0, emissiveIntensity: 1.4, roughness: 0.7, side: THREE.DoubleSide }),
-    shadeGlass: new THREE.MeshStandardMaterial({ color: 0xfff6e6, emissive: 0xffe2b0, emissiveIntensity: 1.1, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.75, side: THREE.DoubleSide }),
-    shadeAmber: new THREE.MeshStandardMaterial({ color: 0xffcf8a, emissive: 0xffa040, emissiveIntensity: 1.3, roughness: 0.6, side: THREE.DoubleSide }),
+    shadeCream: new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffd9a0, emissiveIntensity: 2.0, roughness: 0.7, side: THREE.DoubleSide }),
+    shadeGlass: new THREE.MeshStandardMaterial({ color: 0xfff6e6, emissive: 0xffe2b0, emissiveIntensity: 1.8, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.75, side: THREE.DoubleSide }),
+    shadeAmber: new THREE.MeshStandardMaterial({ color: 0xffcf8a, emissive: 0xffa040, emissiveIntensity: 1.9, roughness: 0.6, side: THREE.DoubleSide }),
     bulb: new THREE.MeshStandardMaterial({ color: 0xfff8e8, emissive: 0xfff2d0, emissiveIntensity: 4 }),
     leafA: new THREE.MeshStandardMaterial({ color: 0x2f5a33, roughness: 0.8, side: THREE.DoubleSide }),
     leafB: new THREE.MeshStandardMaterial({ color: 0x1e4024, roughness: 0.85, side: THREE.DoubleSide }),
@@ -262,6 +262,10 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
     books: new THREE.MeshStandardMaterial({ map: texBooks, roughness: 0.85 }),
     chalk: new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.95 }),
     blackboard: new THREE.MeshStandardMaterial({ color: 0x1a2420, roughness: 0.95 }),
+    book: [
+      tiledMat(texLeatherRed, 1, 1, { roughness: 0.8 }),
+      tiledMat(texLeatherDark, 1, 1, { roughness: 0.8 }),
+    ],
   };
 
   // ============================================================
@@ -324,7 +328,7 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
   scene.add(ceil);
   // 天井に暖色の間接光(室内が外から見えるよう明るく保つ)
   for (const [lx, lz] of [[-16, -4], [-12, -4], [-16, 4], [-12, 4]]) {
-    const amb = new THREE.PointLight(0xffd8a8, 6, 8, 2);
+    const amb = new THREE.PointLight(0xffd8a8, 14, 9, 1.5);
     amb.position.set(lx, CF + 3.4, lz);
     scene.add(amb);
   }
@@ -585,7 +589,7 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
   const lampBase = grp(-16.85, 0.53, -5.5);
   addTo(lampBase, new THREE.CylinderGeometry(0.06, 0.08, 0.2, 10), M.brass, 0, 0.1, 0);
   addTo(lampBase, new THREE.CylinderGeometry(0.16, 0.22, 0.14, 16, 1, true), M.shadeCream, 0, 0.27, 0);
-  const lampLight = new THREE.PointLight(0xffc070, 4, 3, 2);
+  const lampLight = new THREE.PointLight(0xffc070, 8, 4, 1.8);
   lampLight.position.set(-16.85, CF + 0.9, -5.5);
   scene.add(lampLight);
 
@@ -731,8 +735,8 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
     cyl(0.04, 0.04, 0.08, 10, M.brass, x, y + 0.1, z);
     // 電球
     mesh(new THREE.SphereGeometry(0.055, 12, 10), M.bulb, x, y - 0.05, z);
-    if (withLight && pendantCount < 5) {
-      const l = new THREE.PointLight(0xffc278, 8, 7, 2);
+    if (withLight && pendantCount < 9) {
+      const l = new THREE.PointLight(0xffc278, 12, 8, 1.8);
       l.position.set(x, CF + y - 0.15, z);
       scene.add(l);
       pendantCount++;
@@ -838,7 +842,7 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
     addTo(g, new THREE.CylinderGeometry(0.015, 0.015, 1.6, 8), M.brass, 0, 0.8, 0);
     addTo(g, new THREE.CylinderGeometry(0.2, 0.28, 0.22, 16, 1, true), M.shadeCream, 0, 1.65, 0);
     addTo(g, new THREE.SphereGeometry(0.05, 10, 10), M.bulb, 0, 1.6, 0);
-    const l = new THREE.PointLight(0xffc070, 5, 4, 2);
+    const l = new THREE.PointLight(0xffc070, 10, 5, 1.8);
     l.position.set(x, CF + 1.6, z);
     scene.add(l);
   }
@@ -863,5 +867,187 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
   for (let i = 0; i < 3; i++) {
     cyl(0.05, 0.05, 0.12 + i * 0.04, 8, M.ceramic, -11.0 + i * 0.2, 1.1, -8.6);
     cyl(0.04, 0.04, 0.01, 8, M.bulb, -11.0 + i * 0.2, 1.18 + i * 0.04, -8.6);
+  }
+
+  // ============================================================
+  // 11. 追加ディテール(さらにリアルに)
+  // ============================================================
+
+  // --- カウンター上の細かい什器 ---
+  // キャッシュトレイ + レシート
+  bx(0.25, 0.04, 0.18, M.darkWood, -12.0, 1.12, -7.7);
+  bx(0.18, 0.005, 0.12, M.chalk, -12.0, 1.14, -7.7);
+  // タンブラー
+  for (let i = 0; i < 3; i++) {
+    cyl(0.035, 0.035, 0.12, 12, M.glassCup, -15.2 + i * 0.12, 1.16, -7.7);
+  }
+  // シロップボトル
+  for (let i = 0; i < 3; i++) {
+    cyl(0.03, 0.035, 0.18, 10, M.glassBottleAmber, -16.0 + i * 0.1, 1.19, -8.3);
+    cyl(0.012, 0.015, 0.05, 8, M.brass, -16.0 + i * 0.1, 1.3, -8.3);
+  }
+  // ドリッパー(コーヒー)
+  cyl(0.09, 0.05, 0.12, 12, M.ceramic, -16.2, 1.17, -7.7);
+  cyl(0.08, 0.08, 0.04, 12, M.coffee, -16.2, 1.19, -7.7);
+  // カップホルダー
+  bx(0.3, 0.02, 0.15, M.darkWood, -13.8, 1.13, -7.8);
+
+  // --- 天井の配管・ダクト(写真2・5・7の打ちっぱなし感) ---
+  for (let i = 0; i < 3; i++) {
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x9a958c, roughness: 0.7, metalness: 0.3 });
+    cyl(0.06, 0.06, 19.4, 10, pipeMat, -17.5 + i * 1.6, 3.6, 0, { rotX: Math.PI / 2 });
+  }
+  // ダクト(四角)
+  bx(0.5, 0.35, 19.4, new THREE.MeshStandardMaterial({ color: 0x8a8680, roughness: 0.6, metalness: 0.4 }), -13.2, 3.6, 0);
+  // 天井の吊り金具
+  for (let i = 0; i < 6; i++) {
+    bx(0.03, 0.35, 0.03, M.ironBlack, -17 + (i % 3) * 2.8, 3.7, -6 + Math.floor(i / 3) * 8);
+  }
+
+  // --- カウンター下の樽・箱(写真4の雰囲気) ---
+  for (let i = 0; i < 3; i++) {
+    cyl(0.25, 0.25, 0.5, 14, M.darkWood, -18.2 + i * 0.55, 0.27, -9.0);
+    cyl(0.26, 0.26, 0.03, 14, M.brassDark, -18.2 + i * 0.55, 0.35, -9.0);
+    cyl(0.26, 0.26, 0.03, 14, M.brassDark, -18.2 + i * 0.55, 0.18, -9.0);
+  }
+  // 木箱
+  bx(0.5, 0.4, 0.4, M.chairWood, -9.8, 0.2, -6.8);
+  bx(0.45, 0.35, 0.35, M.darkWood, -9.8, 0.6, -6.8);
+
+  // --- 窓辺のカウンター席(写真4) ---
+  bx(4.0, 0.06, 0.45, M.counterTop, -12.0, 1.02, 9.4);
+  bx(0.08, 1.0, 0.4, M.ironBlack, -13.9, 0.5, 9.4);
+  bx(0.08, 1.0, 0.4, M.ironBlack, -10.1, 0.5, 9.4);
+  // 窓辺のスツール
+  for (let i = 0; i < 3; i++) {
+    const x = -13.2 + i * 1.2;
+    cyl(0.18, 0.16, 0.05, 14, M.leatherRed, x, 0.62, 8.9);
+    for (const [dx, dz] of [[-0.12, -0.12], [0.12, -0.12], [-0.12, 0.12], [0.12, 0.12]]) {
+      cyl(0.012, 0.012, 0.62, 6, M.chairWood, x + dx, 0.31, 8.9 + dz);
+    }
+    cyl(0.17, 0.17, 0.03, 14, M.chairWood, x, 0.34, 8.9);
+  }
+  // 窓辺の小物
+  cyl(0.04, 0.035, 0.07, 10, M.ceramic, -12.6, 1.1, 9.4);
+  smallPlant(-11.2, 1.06, 9.4);
+
+  // --- 壁の額・ポスター(写真2・6) ---
+  function poster(x, y, z, w, h, rotY, color) {
+    const g = grp(x, y, z, rotY);
+    addTo(g, new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), 0, 0, 0);
+    // 額縁
+    addTo(g, new THREE.BoxGeometry(w + 0.04, 0.03, 0.03), M.darkWood, 0, h / 2, 0);
+    addTo(g, new THREE.BoxGeometry(w + 0.04, 0.03, 0.03), M.darkWood, 0, -h / 2, 0);
+    addTo(g, new THREE.BoxGeometry(0.03, h, 0.03), M.darkWood, -w / 2, 0, 0);
+    addTo(g, new THREE.BoxGeometry(0.03, h, 0.03), M.darkWood, w / 2, 0, 0);
+    // デザイン
+    addTo(g, new THREE.CircleGeometry(w * 0.2, 16), new THREE.MeshStandardMaterial({ color: 0x2a2622 }), 0, h * 0.15, 0.01);
+    addTo(g, new THREE.PlaneGeometry(w * 0.4, h * 0.25), new THREE.MeshStandardMaterial({ color: 0x2a2622 }), 0, -h * 0.15, 0.01);
+  }
+  poster(-18.86, 1.9, 6.0, 0.55, 0.75, Math.PI / 2, 0xf0ebe0);
+  poster(-18.86, 2.6, 8.2, 0.45, 0.6, Math.PI / 2, 0xe8e0d4);
+  poster(-9.14, 1.8, 3.5, 0.5, 0.7, -Math.PI / 2, 0xf0ebe0);
+  poster(-9.14, 2.5, 6.0, 0.4, 0.55, -Math.PI / 2, 0xe8e0d4);
+
+  // --- テーブル上の細かいセッティング(皿・カトラリー・水差し) ---
+  function tableSetting(x, z) {
+    // 皿
+    cyl(0.12, 0.12, 0.012, 20, M.ceramic, x, 0.79, z);
+    // カトラリー
+    bx(0.012, 0.004, 0.15, M.brass, x + 0.16, 0.78, z);
+    bx(0.03, 0.004, 0.08, M.brass, x + 0.16, 0.78, z + 0.1);
+    // ナプキン
+    bx(0.08, 0.005, 0.1, new THREE.MeshStandardMaterial({ color: 0xd8d0c0 }), x - 0.16, 0.78, z);
+    // コップ
+    cyl(0.035, 0.03, 0.09, 10, M.glassCup, x + 0.2, 0.82, z - 0.12);
+  }
+  roundTables.forEach(([x, z]) => {
+    tableSetting(x - 0.15, z + 0.1);
+    tableSetting(x + 0.15, z + 0.1);
+  });
+  woodTables.forEach(([x, z]) => {
+    tableSetting(x - 0.25, z - 0.05);
+    tableSetting(x + 0.25, z - 0.05);
+    tableSetting(x, z + 0.25);
+  });
+
+  // --- カウンター上のケーキスタンド・皿 ---
+  cyl(0.18, 0.18, 0.02, 20, M.ceramic, -11.0, 1.14, -8.2);
+  cyl(0.02, 0.02, 0.12, 8, M.brass, -11.0, 1.2, -8.2);
+  cyl(0.2, 0.2, 0.015, 20, M.ceramic, -11.0, 1.27, -8.2);
+  for (let i = 0; i < 4; i++) {
+    cyl(0.05, 0.05, 0.04, 12, new THREE.MeshStandardMaterial({ color: 0xd8a86a }), -11.15 + i * 0.1, 1.3, -8.2);
+  }
+
+  // --- スツール・椅子の背に掛けたバッグ(小物) ---
+  const bagMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.8 });
+  bx(0.2, 0.28, 0.12, bagMat, -16.5, 0.55, -6.8);
+
+  // --- ラウンジエリアのローテーブル上(本・カップ) ---
+  bx(0.25, 0.03, 0.18, M.book[0], -16.95, 0.56, -5.4, { rotY: 0.3 });
+  bx(0.24, 0.025, 0.17, M.book[1], -16.95, 0.59, -5.4, { rotY: 0.1 });
+  cyl(0.04, 0.035, 0.07, 10, M.ceramic, -16.7, 0.56, -5.6);
+
+  // --- 窓のカーテン(写真2の柔らかい光) ---
+  for (const x of [-17.6, -10.4]) {
+    const curtain = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 3.4, 8, 1, true), new THREE.MeshStandardMaterial({ color: 0xc8b89a, roughness: 0.95, side: THREE.DoubleSide }));
+    curtain.position.set(x, CF + 1.9, 9.5);
+    curtain.scale.z = 0.4;
+    scene.add(curtain);
+  }
+
+  // --- エアコンの室内機(写真5・6) ---
+  bx(1.0, 0.3, 0.22, new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.6 }), -14.0, 3.55, -9.2);
+  bx(0.9, 0.06, 0.02, new THREE.MeshStandardMaterial({ color: 0x8a8680, roughness: 0.8 }), -14.0, 3.45, -9.08);
+
+  // --- 床の小物(バッグ・傘立て) ---
+  // 傘立て
+  cyl(0.12, 0.12, 0.5, 12, M.ironBlack, -18.2, 0.25, 9.2);
+  for (let i = 0; i < 3; i++) {
+    cyl(0.015, 0.015, 0.8, 6, M.darkWood, -18.2 + (i - 1) * 0.04, 0.5, 9.2 + (i - 1) * 0.03);
+  }
+  // ゴミ箱
+  cyl(0.15, 0.13, 0.4, 12, M.ironDark, -9.6, 0.2, -9.0);
+
+  // --- カウンター横のメニュースタンド ---
+  bx(0.3, 0.45, 0.04, M.blackboard, -13.4, 1.28, 9.2, { rotY: -0.2 });
+  bx(0.02, 0.03, 0.3, M.darkWood, -13.4, 1.06, 9.2, { rotY: -0.2 });
+
+  // --- 天井のスピーカー(写真4・6) ---
+  for (const [x, z] of [[-16.5, 0], [-11.5, 0]]) {
+    bx(0.3, 0.15, 0.3, M.ironBlack, x, 3.85, z);
+  }
+
+  // --- 壁の電源・スイッチ ---
+  for (const [x, z] of [[-18.9, -8.5], [-9.1, 7.0], [-9.1, -8.0]]) {
+    bx(0.08, 0.12, 0.02, M.ceramic, x, 1.2, z);
+  }
+
+  // --- 床のカーペットの端(写真3のラグを大きく) ---
+  const rug2 = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 3.0), new THREE.MeshStandardMaterial({ color: 0x6a3a2a, roughness: 0.95 }));
+  rug2.rotation.x = -Math.PI / 2;
+  rug2.position.set(-13.8, CF + 0.008, 5.0);
+  rug2.receiveShadow = true;
+  scene.add(rug2);
+
+  // --- ラウンジの照明(天井のシャンデリア風、写真2) ---
+  const chandelier = grp(-16.8, 3.0, -5.5);
+  addTo(chandelier, new THREE.CylinderGeometry(0.015, 0.015, 0.9, 6), M.brass, 0, 0.45, 0);
+  addTo(chandelier, new THREE.CylinderGeometry(0.15, 0.15, 0.03, 12), M.brass, 0, 0, 0);
+  for (let i = 0; i < 5; i++) {
+    const ang = (i / 5) * Math.PI * 2;
+    addTo(chandelier, new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), M.brass, Math.cos(ang) * 0.22, 0.1, Math.sin(ang) * 0.22, { rotZ: Math.cos(ang) * 0.4, rotX: -Math.sin(ang) * 0.4 });
+    addTo(chandelier, new THREE.CylinderGeometry(0.07, 0.09, 0.1, 10, 1, true), M.shadeCream, Math.cos(ang) * 0.38, 0.25, Math.sin(ang) * 0.38);
+    addTo(chandelier, new THREE.SphereGeometry(0.03, 8, 8), M.bulb, Math.cos(ang) * 0.38, 0.21, Math.sin(ang) * 0.38);
+  }
+  const chandLight = new THREE.PointLight(0xffc880, 12, 8, 1.8);
+  chandLight.position.set(-16.8, CF + 3.2, -5.5);
+  scene.add(chandLight);
+
+  // --- カウンター前のメニュー(小さな立て看板) ---
+  bx(0.5, 0.7, 0.05, M.blackboard, -14.0, 0.4, -6.6, { rotY: 0.15 });
+  bx(0.02, 0.6, 0.3, M.darkWood, -14.0, 0.35, -6.6, { rotY: 0.15 });
+  for (let i = 0; i < 4; i++) {
+    bx(0.3, 0.012, 0.002, M.chalk, -14.0, 0.55 - i * 0.08, -6.62, { rotY: 0.15 });
   }
 };

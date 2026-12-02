@@ -32,7 +32,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = !isMobile;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.35;
 renderer.xr.enabled = true;
 
 const scene = new THREE.Scene();
@@ -45,6 +45,17 @@ camera.position.set(0, 1.6, 20);
 // ===================== ライティング =====================
 const hemi = new THREE.HemisphereLight(0x8ea4ff, 0x1a1a2a, 0.55);
 scene.add(hemi);
+
+// カフェ室内専用の環境光(店内を明るく保つ)
+const cafeAmbient = new THREE.PointLight(0xffe0b8, 20, 18, 1.5);
+cafeAmbient.position.set(-14, 3.0, 0);
+scene.add(cafeAmbient);
+const cafeAmbient2 = new THREE.PointLight(0xffd0a0, 14, 14, 1.5);
+cafeAmbient2.position.set(-14, 2.0, 7);
+scene.add(cafeAmbient2);
+const cafeAmbient3 = new THREE.PointLight(0xffd0a0, 14, 14, 1.5);
+cafeAmbient3.position.set(-14, 2.0, -7);
+scene.add(cafeAmbient3);
 
 const moon = new THREE.DirectionalLight(0xaac4ff, 0.7);
 moon.position.set(-30, 60, -20);
