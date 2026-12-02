@@ -141,13 +141,13 @@ function addText(text, size, color, x, y, z, opts = {}) {
 const ground = box(200, 0.2, 200, mat.dummy, 0, -0.1, 0);
 ground.receiveShadow = true;
 
-// 街路(歩ける): ビルA(x=-12..-2) と ビルB(x=2..12) の間
-const road = box(10, 0.02, 80, mat.road, 0, 0.01, 0);
+// 街路(歩ける): ビルA(x=-19..-9) と ビルB(x=9..19) の間 / 幅18m
+const road = box(18, 0.02, 80, mat.road, 0, 0.01, 0);
 road.receiveShadow = true;
 
 // 歩道
-box(3, 0.12, 80, mat.sidewalk, -3.5, 0.06, 0);
-box(3, 0.12, 80, mat.sidewalk, 3.5, 0.06, 0);
+box(3, 0.12, 80, mat.sidewalk, -7.5, 0.06, 0);
+box(3, 0.12, 80, mat.sidewalk, 7.5, 0.06, 0);
 
 // 路面の破線
 const dashMat = new THREE.MeshStandardMaterial({ color: 0xffcf5c, emissive: 0xffcf5c, emissiveIntensity: 0.6 });
@@ -167,7 +167,7 @@ function streetLamp(x, z) {
   pl.position.copy(lamp.position);
   scene.add(pl);
 }
-[-28, -14, 0, 14, 28].forEach((z) => { streetLamp(-4.6, z); });
+[-28, -14, 0, 14, 28].forEach((z) => { streetLamp(-8.6, z); });
 
 // 自販機
 function vendingMachine(x, z, color) {
@@ -175,12 +175,12 @@ function vendingMachine(x, z, color) {
   const front = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9 });
   box(0.9, 1.5, 0.02, front, x, 1.05, z + 0.36);
 }
-vendingMachine(-5.2, 6, 0xff5a5a);
-vendingMachine(-5.2, 7.2, 0x5aa8ff);
+vendingMachine(-8.9, 6, 0xff5a5a);
+vendingMachine(-8.9, 7.2, 0x5aa8ff);
 
 // ===================== ビルA(カフェ + カジノ) =====================
-// ビルA: x=-12..-2, z=-10..10
-const A = { x: -7, z: 0, w: 10, d: 20 };
+// ビルA: x=-19..-9, z=-10..10
+const A = { x: -14, z: 0, w: 10, d: 20 };
 const floorH = 4; // 1F天井高
 
 // 1F カフェ
@@ -189,13 +189,13 @@ const cafeY = 2;
 box(A.w, 0.1, A.d, mat.cafeFloor, A.x, 0.05, A.z);
 box(A.w, 0.1, A.d, mat.dummy, A.x, 4.0, A.z); // 2F床
 
-// 壁: 奥(z=-10), 左(x=-12), 右(x=-2) は一部ガラス
+// 壁: 奥(z=-10), 左(x=-19), 右(x=-9) は一部ガラス
 box(A.w, 4, 0.2, mat.cafeWall, A.x, 2, -10);
-box(0.2, 4, A.d, mat.cafeWall, -12, 2, A.z);
+box(0.2, 4, A.d, mat.cafeWall, -19, 2, A.z);
 // 前面(z=10): ガラス張り
 box(A.w, 4, 0.1, mat.glass, A.x, 2, 10, { cast: false });
 // 右側(x=-2)の一部ガラス
-box(0.1, 2.6, 6, mat.glass, -2, 1.3, 2, { cast: false });
+box(0.1, 2.6, 6, mat.glass, -9, 1.3, 2, { cast: false });
 
 // カウンター
 box(7, 1.05, 0.8, mat.wood, A.x, 0.55, -7.5);
@@ -235,7 +235,7 @@ plant(-2.8, 9);
 
 // 店内照明
 const cafeLights = [
-  [-10, 3.5, -6], [-6.5, 3.5, 6], [-4, 3.5, 0],
+  [-17, 3.5, -6], [-13.5, 3.5, 6], [-11, 3.5, 0],
 ];
 cafeLights.forEach(([x, y, z]) => {
   const l = new THREE.PointLight(0xffb060, 22, 14, 2);
@@ -261,8 +261,8 @@ box(A.w, 0.1, A.d, mat.casinoFloor, A.x, 7.05, A.z);
 box(A.w, 0.1, A.d, mat.casinoFloor, A.x, 11, A.z);
 
 box(A.w, 4, 0.2, mat.casinoWall, A.x, 9, -10);
-box(0.2, 4, A.d, mat.casinoWall, -12, 9, A.z);
-box(0.2, 4, A.d, mat.casinoWall, -2, 9, A.z);
+box(0.2, 4, A.d, mat.casinoWall, -19, 9, A.z);
+box(0.2, 4, A.d, mat.casinoWall, -9, 9, A.z);
 // 前面は大きな窓(街が見える)
 box(A.w, 4, 0.1, mat.glass, A.x, 9, 10, { cast: false });
 // 窓枠
@@ -301,16 +301,16 @@ box(2.5, 0.5, 0.9, new THREE.MeshStandardMaterial({ color: 0x4a1f3a, roughness: 
 
 // カジノ照明(ネオン)
 const casinoLight1 = new THREE.PointLight(0xff2f8f, 30, 18, 2);
-casinoLight1.position.set(-6, 10, 2);
+casinoLight1.position.set(-13, 10, 2);
 scene.add(casinoLight1);
 const casinoLight2 = new THREE.PointLight(0x2fd8ff, 30, 18, 2);
-casinoLight2.position.set(-9, 10, -6);
+casinoLight2.position.set(-16, 10, -6);
 scene.add(casinoLight2);
 // 天井のネオンリング
 for (let i = 0; i < 3; i++) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 8, 24), mat.neonPink);
   ring.rotation.x = Math.PI / 2;
-  ring.position.set(-10 + i * 3, 10.8, 0);
+  ring.position.set(-17 + i * 3, 10.8, 0);
   scene.add(ring);
 }
 
@@ -322,8 +322,8 @@ box(A.w, 0.2, A.d, mat.rooftopFloor, A.x, 11.1, A.z);
 // パラペット
 box(A.w, 0.8, 0.2, mat.buildingA, A.x, 11.5, 10);
 box(A.w, 0.8, 0.2, mat.buildingA, A.x, 11.5, -10);
-box(0.2, 0.8, A.d, mat.buildingA, -12, 11.5, A.z);
-box(0.2, 0.8, A.d, mat.buildingA, -2, 11.5, A.z);
+box(0.2, 0.8, A.d, mat.buildingA, -19, 11.5, A.z);
+box(0.2, 0.8, A.d, mat.buildingA, -9, 11.5, A.z);
 // 給水塔
 const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.2, 16), new THREE.MeshStandardMaterial({ color: 0x556070, roughness: 0.8 }));
 tank.position.set(-9, 12.3, -6);
@@ -340,15 +340,15 @@ addText('ROOF (装飾)', 0.9, '#8b96bd', A.x, 13.4, 8);
 
 // ===================== ビルB(コンビニ + 屋上) =====================
 // ビルB: x=2..12, z=-10..10
-const B = { x: 7, z: 0, w: 10, d: 20 };
+const B = { x: 14, z: 0, w: 10, d: 20 };
 
 // 1F コンビニ
 box(B.w, 0.1, B.d, mat.convFloor, B.x, 0.05, B.z);
 box(B.w, 0.1, B.d, mat.dummy, B.x, 4.0, B.z);
 
 box(B.w, 4, 0.2, mat.convWall, B.x, 2, -10);
-box(0.2, 4, B.d, mat.convWall, 12, 2, B.z);
-box(0.2, 4, B.d, mat.convWall, 2, 2, B.z);
+box(0.2, 4, B.d, mat.convWall, 19, 2, B.z);
+box(0.2, 4, B.d, mat.convWall, 9, 2, B.z);
 // 前面(z=10)はガラス + 自動ドア
 box(B.w, 4, 0.1, mat.glass, B.x, 2, 10, { cast: false });
 // 自動ドア(中央)
@@ -366,9 +366,9 @@ function shelf(x, z) {
     }
   }
 }
-shelf(4.5, 2);
-shelf(7.5, 2);
-shelf(10, 2);
+shelf(11.5, 2);
+shelf(14.5, 2);
+shelf(17, 2);
 
 // 冷蔵ケース
 box(0.8, 2.2, 4, new THREE.MeshStandardMaterial({ color: 0x1b2a24, roughness: 0.4 }), 11, 1.1, -6);
@@ -379,7 +379,7 @@ box(3, 1.0, 0.8, mat.wood, 4.5, 0.5, 7.5);
 box(3, 0.1, 0.9, mat.convLight, 4.5, 1.05, 7.5);
 
 // 照明(蛍光灯)
-const convLights = [[4.5, 3.6, 4], [9.5, 3.6, 4], [7, 3.6, -4]];
+const convLights = [[11.5, 3.6, 4], [16.5, 3.6, 4], [14, 3.6, -4]];
 convLights.forEach(([x, y, z]) => {
   const l = new THREE.PointLight(0xd8ffe8, 18, 14, 2);
   l.position.set(x, y, z);
@@ -413,8 +413,8 @@ function railing(x, z, w, d) {
 }
 railing(B.x, 9.9, B.w, 0.1);
 railing(B.x, -9.9, B.w, 0.1);
-railing(11.9, 0, 0.1, B.d);
-railing(2.1, 0, 0.1, B.d);
+railing(18.9, 0, 0.1, B.d);
+railing(9.1, 0, 0.1, B.d);
 
 // ベンチ
 function bench(x, z) {
@@ -431,7 +431,7 @@ plant(11, -8);
 plant(4, -8);
 
 // 屋上の照明(暖色のストリングライト)
-const roofLights = [[4, 12.4, 6], [10, 12.4, 6], [7, 12.4, -6]];
+const roofLights = [[11, 12.4, 6], [17, 12.4, 6], [14, 12.4, -6]];
 roofLights.forEach(([x, y, z]) => {
   const l = new THREE.PointLight(0xffd9a0, 14, 12, 2);
   l.position.set(x, y, z);
@@ -439,21 +439,51 @@ roofLights.forEach(([x, y, z]) => {
 });
 addText('ROOFTOP VIEW', 1.0, '#bcd8ff', B.x, 13.6, 6);
 
-// 屋上Bへの階段(ビルB内、コンビニ奥から)
-// 簡易: 外壁沿いにらせんではなく、箱の階段
-function stairs(x0, y0, z0, steps, dirZ) {
-  for (let i = 0; i < steps; i++) {
-    box(1.2, 0.18, 0.3, mat.metal, x0, y0 + i * 0.18 + 0.09, z0 + dirZ * i * 0.3);
-  }
+// ===================== エレベーター(カフェ 1F → カジノ 3F) =====================
+// 操作パネルの近くに立ってタップ/クリックすると3Fへ移動する
+const ELEV_A = { x: -10.2, z: -8.4, w: 1.8, d: 1.8, y1: 0.05, y3: 7.05 };
+box(ELEV_A.w, 0.06, ELEV_A.d, mat.metal, ELEV_A.x, 0.03, ELEV_A.z);
+// かご(内壁)
+box(0.08, 2.8, ELEV_A.d, mat.metal, ELEV_A.x - ELEV_A.w / 2, 1.4, ELEV_A.z);
+box(0.08, 2.8, ELEV_A.d, mat.metal, ELEV_A.x + ELEV_A.w / 2, 1.4, ELEV_A.z);
+box(ELEV_A.w, 2.8, 0.08, mat.metal, ELEV_A.x, 1.4, ELEV_A.z - ELEV_A.d / 2);
+box(ELEV_A.w, 0.1, ELEV_A.d, mat.metal, ELEV_A.x, 2.85, ELEV_A.z);
+// 扉(開いた状態)
+box(0.06, 2.5, 0.85, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, emissive: 0x9fd4ff, emissiveIntensity: 0.4, transparent: true, opacity: 0.7 }), ELEV_A.x - 0.46, 1.25, ELEV_A.z + ELEV_A.d / 2);
+box(0.06, 2.5, 0.85, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, emissive: 0x9fd4ff, emissiveIntensity: 0.4, transparent: true, opacity: 0.7 }), ELEV_A.x + 0.46, 1.25, ELEV_A.z + ELEV_A.d / 2);
+// かご内の灯り
+const elevLight1 = new THREE.PointLight(0xbfe0ff, 8, 5, 2);
+elevLight1.position.set(ELEV_A.x, 2.6, ELEV_A.z);
+scene.add(elevLight1);
+// 3Fのかご(同じ位置)
+box(ELEV_A.w, 0.06, ELEV_A.d, mat.metal, ELEV_A.x, 7.08, ELEV_A.z);
+box(ELEV_A.w, 0.1, ELEV_A.d, mat.metal, ELEV_A.x, 9.9, ELEV_A.z);
+const elevLight3 = new THREE.PointLight(0xbfe0ff, 8, 5, 2);
+elevLight3.position.set(ELEV_A.x, 9.6, ELEV_A.z);
+scene.add(elevLight3);
+// 操作パネル(1F: カジノへ / 3F: カフェへ)
+function panel(x, y, z, label, color) {
+  box(0.5, 0.9, 0.08, new THREE.MeshStandardMaterial({ color: 0x111827, emissive: 0x111827, emissiveIntensity: 0.2 }), x, y, z);
+  box(0.16, 0.16, 0.04, new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2 }), x, y + 0.22, z + 0.06);
+  addText(label, 0.32, '#ffcf5c', x, y + 0.62, z + 0.1);
 }
-// コンビニ奥(z=-9付近)から2F、3Fを経由して屋上へ(見た目のみ)
-stairs(2.9, 0.1, -8, 20, 1);
-addText('↑ 階段', 0.5, '#ffcf5c', 2.9, 3.5, -6);
+panel(ELEV_A.x - 1.25, 1.3, ELEV_A.z + 0.95, '▲ 3F カジノ', 0xff8fd0);
+panel(ELEV_A.x - 1.25, 8.3, ELEV_A.z + 0.95, '▼ 1F カフェ', 0xffd9a0);
+addText('ELEVATOR', 0.6, '#9fd4ff', ELEV_A.x, 3.3, ELEV_A.z + 1.1);
 
-// カフェ→カジノの階段/EV(ビルA)
-box(1.4, 2.6, 1.4, mat.metal, -3.2, 1.3, -8.5);
-box(1.4, 2.6, 0.06, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, emissive: 0x9fd4ff, emissiveIntensity: 0.5 }), -3.2, 1.3, -7.78);
-addText('EV → CASINO 3F', 0.5, '#ffcf5c', -3.2, 3.2, -8.5);
+// ===================== 階段(コンビニ 1F → 屋上 11.2m) =====================
+// ビルB内の西側をジグザグに上る
+const STAIR = { x: 10.1, z: 9.0, w: 1.4, rise: 0.28, run: 0.5 };
+const stairSteps = Math.ceil(11.15 / STAIR.rise);
+let sx = STAIR.x, sz = STAIR.z, dir = 1;
+for (let i = 0; i < stairSteps; i++) {
+  const y = 0.1 + i * STAIR.rise;
+  box(STAIR.w, 0.12, STAIR.run, mat.metal, sx, y, sz);
+  sz += dir * STAIR.run;
+  // ジグザグ: 6段ごとに折り返す(3.0m の範囲で収める)
+  if (i % 6 === 5) { dir *= -1; sx += (dir > 0 ? -STAIR.w : STAIR.w); }
+}
+addText('↑ 屋上へ', 0.6, '#ffcf5c', STAIR.x + 1.0, 1.8, STAIR.z + 0.4);
 
 // ===================== 遠景ビル群 =====================
 function distantBuilding(x, z, w, h, d) {
@@ -477,10 +507,10 @@ function distantBuilding(x, z, w, h, d) {
 
 const blinkers = [];
 const distBuildings = [
-  [-30, -30, 8, 40, 8], [-20, -34, 6, 55, 6], [-8, -32, 10, 48, 8],
-  [5, -35, 7, 60, 7], [18, -30, 9, 42, 9], [30, -34, 6, 50, 6],
-  [-40, -10, 8, 35, 10], [40, -12, 8, 45, 10],
-  [-25, 20, 10, 30, 8], [25, 22, 10, 38, 8],
+  [-42, -30, 8, 40, 8], [-30, -34, 6, 55, 6], [-16, -32, 10, 48, 8],
+  [5, -35, 7, 60, 7], [22, -30, 9, 42, 9], [38, -34, 6, 50, 6],
+  [-52, -10, 8, 35, 10], [52, -12, 8, 45, 10],
+  [-36, 20, 10, 30, 8], [36, 22, 10, 38, 8],
   [0, -45, 12, 70, 10],
 ];
 distBuildings.forEach(([x, z, w, h, d]) => {
@@ -492,9 +522,9 @@ function neonSign(x, y, z, color, w, h) {
   const m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.8 });
   box(w, h, 0.2, m, x, y, z, { cast: false });
 }
-neonSign(-8, 20, -30.5, 0xff4fa0, 3, 6);
-neonSign(5, 26, -33.5, 0x4fe8ff, 2.5, 5);
-neonSign(18, 18, -28.5, 0xffcf5c, 4, 3);
+neonSign(-16, 20, -26.5, 0xff4fa0, 3, 6);
+neonSign(5, 26, -31.5, 0x4fe8ff, 2.5, 5);
+neonSign(22, 18, -25.5, 0xffcf5c, 4, 3);
 
 // ===================== 制御: モード切替 =====================
 const mode = { type: 'none' };
@@ -537,14 +567,14 @@ function updateLocation() {
   const el = document.getElementById('location');
   let label = '街路';
   // ビルA内
-  if (p.x > -12 && p.x < -2 && p.z > -10 && p.z < 10) {
+  if (p.x > -19 && p.x < -9 && p.z > -10 && p.z < 10) {
     if (p.y < 4) label = 'カフェ (1F)';
     else if (p.y < 7) label = 'ビルA 2F';
     else if (p.y < 11) label = 'カジノ (3F)';
     else label = 'ビルA 屋上(装飾)';
-  } else if (p.x > 2 && p.x < 12 && p.z > -10 && p.z < 10) {
+  } else if (p.x > 9 && p.x < 19 && p.z > -10 && p.z < 10) {
     if (p.y < 4) label = 'コンビニ (1F)';
-    else if (p.y < 11) label = 'ビルB 上階';
+    else if (p.y < 11) label = '階段(ビルB)';
     else label = '屋上 (夜景)';
   }
   el.textContent = label;
@@ -560,7 +590,7 @@ function startWalk() {
   document.getElementById('joystick').classList.remove('hidden');
 
   // 開始位置: 街路上(カフェ前)
-  camera.position.set(0, 1.6, 16);
+  camera.position.set(0, 1.6, 18);
   camera.lookAt(0, 2, 0);
   walk.velocity.set(0, 0, 0);
 
@@ -578,7 +608,7 @@ function startOrbit() {
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('joystick').classList.add('hidden');
-  camera.position.set(28, 26, 38);
+  camera.position.set(40, 30, 46);
   orbit.target.set(0, 8, 0);
   orbit.update();
 }
@@ -678,6 +708,74 @@ const clock = new THREE.Clock();
 const forward = new THREE.Vector3();
 const right = new THREE.Vector3();
 
+// ===== 高さ判定のヘルパー =====
+// ビルA(カフェ1F / カジノ3F)
+const BLD_A = { x0: -19, x1: -9, z0: -10, z1: 10 };
+// ビルB(コンビニ1F / 屋上)
+const BLD_B = { x0: 9, x1: 19, z0: -10, z1: 10 };
+// 屋上Bの床
+const ROOF_B_Y = 11.15;
+// エレベーターの操作パネル位置(近づくと3Fへ)
+const ELEV_PANEL_1F = { x: ELEV_A.x - 1.25, z: ELEV_A.z + 0.95 };
+const ELEV_PANEL_3F = { x: ELEV_A.x - 1.25, z: ELEV_A.z + 0.95 };
+const ELEV_USE_RADIUS = 1.6;
+
+function inBuilding(b, p) {
+  return p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1;
+}
+
+// 今いる高さに応じて「足場の高さ」を返す
+function floorHeightAt(p) {
+  // ビルA
+  if (inBuilding(BLD_A, p)) {
+    if (p.y > 6.5) return 7.05;  // カジノ 3F
+    if (p.y > 3.5) return 4.05;  // 2F(ダミー床)
+    return 0.05;                 // カフェ 1F
+  }
+  // ビルB
+  if (inBuilding(BLD_B, p)) {
+    if (p.y > 10.5) return ROOF_B_Y; // 屋上
+    if (p.y > 3.5) return 4.05;      // 2F(ダミー床)
+    return 0.05;                     // コンビニ 1F
+  }
+  // 街路
+  return 0.05;
+}
+
+// 階段(コンビニ1F → 屋上)の範囲にいるか
+function stairRampHeight(p) {
+  const x0 = STAIR.x - STAIR.w / 2 - 0.5;
+  const x1 = STAIR.x + STAIR.w * 3 + 0.5;
+  if (p.x < x0 || p.x > x1) return null;
+  if (p.z < STAIR.z - 3.4 || p.z > STAIR.z + 0.6) return null;
+  // 段の並びに沿って高さを推定(簡易: ジグザグの各段の最寄り)
+  let best = null;
+  let bestD = Infinity;
+  let sx2 = STAIR.x, sz2 = STAIR.z, dir2 = 1;
+  for (let i = 0; i < stairSteps; i++) {
+    const y = 0.1 + i * STAIR.rise;
+    const d = Math.hypot(p.x - sx2, p.z - sz2);
+    if (d < bestD) { bestD = d; best = y; }
+    sz2 += dir2 * STAIR.run;
+    if (i % 6 === 5) { dir2 *= -1; sx2 += (dir2 > 0 ? -STAIR.w : STAIR.w); }
+  }
+  if (bestD > 2.2) return null;
+  return best;
+}
+
+let elevatorCooldown = 0;
+
+function useElevator(fromY) {
+  if (fromY < 3.5) {
+    // 1F → 3F
+    camera.position.set(ELEV_A.x, ELEV_A.y3 + 1.6, ELEV_A.z + 1.4);
+  } else {
+    // 3F → 1F
+    camera.position.set(ELEV_A.x, ELEV_A.y1 + 1.6, ELEV_A.z + 1.4);
+  }
+  elevatorCooldown = 1.2;
+}
+
 function updateWalk(dt) {
   // キーボード
   let kx = 0, kz = 0;
@@ -707,20 +805,33 @@ function updateWalk(dt) {
   walk.velocity.lerp(move.multiplyScalar(walk.speed), 1 - Math.exp(-10 * dt));
   camera.position.addScaledVector(walk.velocity, dt);
 
-  // 地面・境界の制限(簡易)
   const p = camera.position;
-  // 建物内の床
-  let floor = 0.05;
-  if (p.x > -12 && p.x < -2 && p.z > -10 && p.z < 10) {
-    if (p.y > 6.9 && p.y < 11.2) floor = 7.05; // カジノ
-    else if (p.y > 4) floor = 4.05; // 2F
-    else floor = 0.05;
-  } else if (p.x > 2 && p.x < 12 && p.z > -10 && p.z < 10) {
-    if (p.y > 10.9) floor = 11.2; // 屋上
-    else if (p.y > 4) floor = 4.05;
-    else floor = 0.05;
-  } else {
-    floor = 0.05; // 街路
+
+  // エレベーターの操作パネルに近づいたら移動
+  if (elevatorCooldown > 0) elevatorCooldown -= dt;
+  if (elevatorCooldown <= 0) {
+    const d1 = Math.hypot(p.x - ELEV_PANEL_1F.x, p.z - ELEV_PANEL_1F.z);
+    if (d1 < ELEV_USE_RADIUS && p.y < 4) {
+      useElevator(p.y);
+    } else {
+      const d3 = Math.hypot(p.x - ELEV_PANEL_3F.x, p.z - ELEV_PANEL_3F.z);
+      if (d3 < ELEV_USE_RADIUS && p.y > 5) {
+        useElevator(p.y);
+      }
+    }
+  }
+
+  // 階段のランプ(ビルB)を優先
+  let floor = floorHeightAt(p);
+  const ramp = stairRampHeight(p);
+  if (ramp !== null) {
+    // 階段上の高さ
+    const stairY = Math.max(floor, ramp + 0.12);
+    if (p.y > floor + 0.3) {
+      const eye = 1.6;
+      p.y += ((stairY + eye) - p.y) * Math.min(1, 12 * dt);
+      return;
+    }
   }
 
   // 歩行の高さ
@@ -728,9 +839,18 @@ function updateWalk(dt) {
   const targetY = floor + eye;
   p.y += (targetY - p.y) * Math.min(1, 8 * dt);
 
-  // ワールド境界
-  p.x = Math.max(-14, Math.min(14, p.x));
-  p.z = Math.max(-11, Math.min(11, p.z));
+  // ワールド境界(建物内は室内の壁で制限)
+  if (inBuilding(BLD_A, p)) {
+    p.x = Math.max(BLD_A.x0 + 0.4, Math.min(BLD_A.x1 - 0.4, p.x));
+    p.z = Math.max(BLD_A.z0 + 0.4, Math.min(BLD_A.z1 - 0.4, p.z));
+  } else if (inBuilding(BLD_B, p)) {
+    p.x = Math.max(BLD_B.x0 + 0.4, Math.min(BLD_B.x1 - 0.4, p.x));
+    p.z = Math.max(BLD_B.z0 + 0.4, Math.min(BLD_B.z1 - 0.4, p.z));
+  } else {
+    // 街路
+    p.x = Math.max(-9.5, Math.min(9.5, p.x));
+    p.z = Math.max(-11, Math.min(11, p.z));
+  }
 }
 
 function animate() {
@@ -763,6 +883,6 @@ window.addEventListener('resize', () => {
 });
 
 // 初期表示(オービットでプレビュー)
-camera.position.set(28, 26, 38);
+camera.position.set(40, 30, 46);
 orbit.target.set(0, 8, 0);
 orbit.update();
