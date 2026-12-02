@@ -197,3 +197,42 @@ button.primary {
   .start-card h1 { font-size: 24px; }
   .start-card .desc { font-size: 13px; }
 }
+
+
+/* ===== エラー表示 ===== */
+#error-box {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 20, 0.92);
+  z-index: 40;
+  padding: 20px;
+}
+#error-box.hidden { display: none; }
+.error-card {
+  max-width: 90%;
+  max-height: 70%;
+  overflow: auto;
+  padding: 20px;
+  border-radius: 12px;
+  background: #1a1020;
+  border: 1px solid #ff5a5a;
+}
+.error-card h2 {
+  font-size: 16px;
+  color: #ff8a8a;
+  margin-bottom: 10px;
+}
+.error-card pre {
+  font-size: 11px;
+  color: #ffd0d0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin-bottom: 10px;
+}
+.error-hint {
+  font-size: 11px;
+  color: #9aa4c9;
+}
