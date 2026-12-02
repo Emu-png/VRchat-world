@@ -37,7 +37,7 @@ renderer.xr.enabled = true;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b1026);
-scene.fog = new THREE.FogExp2(0x0b1026, 0.006);
+scene.fog = new THREE.FogExp2(0x0b1026, 0.0035);
 
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
 camera.position.set(0, 1.6, 20);
@@ -193,10 +193,8 @@ const A = { x: -14, z: 0, w: 10, d: 20 };
 const floorH = 4; // 1F天井高
 
 // 1F カフェ — 内装は cafe-interior.js で作り込む
-// ここでは床スラブと2F床のみ
+// ここでは2F床のみ(1Fの外殻は内装側で作る)
 box(A.w, 0.1, A.d, mat.dummy, A.x, 4.0, A.z); // 2F床
-// 1Fの外殻(内装が壁を覆うため、外側からの見た目用の薄い壁のみ)
-box(A.w, 4, 0.1, new THREE.MeshStandardMaterial({ color: 0x1b2340, roughness: 0.9 }), A.x, 2, -10.05, { cast: false });
 
 // カフェ内装(作り込み)
 const cafeGroup = new THREE.Group();
@@ -240,8 +238,8 @@ function buildingShell(b, y0, y1, wallMat, winMat, opts = {}) {
 }
 
 // ビルA: 7階建て
-// 2F(4.0-7.0)
-buildingShell(A, 4.0, 7.0, facadeMat, officeWin, { slab: true });
+// 2F(4.0-7.0) — 1Fカフェの外殻と重ならないよう、1Fはカフェ内装の外壁を使う
+buildingShell(A, 4.0, 7.0, facadeMat, officeWin, { slab: false });
 // 3Fカジノ(7.0-11.0)は内装済みなので外壁は内装の壁を使う
 // 4〜7F オフィス(3m刻み)
 for (let f = 0; f < 4; f++) {

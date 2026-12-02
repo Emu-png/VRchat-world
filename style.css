@@ -236,3 +236,19 @@ button.primary {
   font-size: 11px;
   color: #9aa4c9;
 }
+
+
+/* ===== バージョン表示 ===== */
+.version {
+  font-size: 12px;
+  color: #6f7aa3;
+  margin-top: -14px;
+  margin-bottom: 18px;
+  letter-spacing: 0.1em;
+}
+.version-hud {
+  font-size: 11px;
+  color: #6f7aa3;
+  margin-left: 8px;
+  align-self: center;
+}

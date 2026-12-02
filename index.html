@@ -16,6 +16,7 @@
       <div class="start-card">
         <h1>夜の街角カフェ</h1>
         <p class="sub">〜屋上から見る街〜</p>
+        <p id="version" class="version">v--</p>
         <p class="desc">
           カフェ・コンビニ・カジノ・屋上の構成プレビュー。<br />
           指でドラッグして見回せます。
@@ -32,6 +33,7 @@
     <!-- HUD -->
     <div id="hud" class="hidden">
       <div id="location">カフェ</div>
+      <div id="version-hud" class="version-hud">v--</div>
       <div id="controls-hint">左スティック: 移動 / 右: 見回す</div>
     </div>
 
@@ -70,6 +72,13 @@
     });
     // スクリプトが読み込まれたらフラグを立てる(タイムアウト判定用)
     window.__worldLoaded = false;
+    // ビルド識別用バージョン(更新確認用)
+    window.__BUILD = 'v12';
+    var vEls = ['version', 'version-hud'];
+    vEls.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = window.__BUILD;
+    });
   </script>
 
   <script type="importmap">

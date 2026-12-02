@@ -223,7 +223,7 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
   const M = {
     floorSlate: tiledMat(texSlate, 4, 8, { roughness: 0.9 }),
     floorWood: tiledMat(texWoodFloor, 3, 6, { roughness: 0.65 }),
-    ceilWood: tiledMat(texWoodLight, 2, 4, { roughness: 0.8 }),
+    ceilWood: tiledMat(texWoodLight, 2, 4, { roughness: 0.8, color: 0xffe2b8 }),
     beam: tiledMat(texWoodDark, 1, 6, { roughness: 0.75 }),
     wallWood: tiledMat(texWoodMid, 2, 2, { roughness: 0.78 }),
     wallPlaster: tiledMat(texPlaster, 3, 2, { roughness: 0.95 }),
@@ -316,12 +316,18 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
   floorMesh.receiveShadow = true;
   scene.add(floorMesh);
 
-  // 木の梁天井(板張り + 梁)
+  // 天井(淡い木の板張り。外から見たときの暗さ対策で明るめに)
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(10, 20), M.ceilWood);
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(-14, CF + 3.98, 0);
   ceil.receiveShadow = true;
   scene.add(ceil);
+  // 天井に暖色の間接光(室内が外から見えるよう明るく保つ)
+  for (const [lx, lz] of [[-16, -4], [-12, -4], [-16, 4], [-12, 4]]) {
+    const amb = new THREE.PointLight(0xffd8a8, 6, 8, 2);
+    amb.position.set(lx, CF + 3.4, lz);
+    scene.add(amb);
+  }
 
   // 横梁(7本)
   for (let i = 0; i < 8; i++) {
@@ -353,13 +359,19 @@ window.buildCafeInterior = function buildCafeInterior(THREE, parent, addText) {
     bx(0.1, 2.6, 0.1, M.windowFrame, -9.06, 1.6, -2 + i * 2);
   }
 
-  // 前面(z=10): 大きなガラス窓 + 木枠
-  bx(9.6, 0.35, 0.14, M.windowFrame, -14, 3.82, 9.88);
-  bx(9.6, 0.14, 0.14, M.windowFrame, -14, 0.07, 9.88);
-  for (let i = 0; i < 6; i++) {
-    bx(0.09, 3.7, 0.12, M.windowFrame, -18.5 + i * 1.8, 1.95, 9.88);
+  // 前面(z=10): 大きなガラス窓 + 木枠(外から店内が見えるようにガラスを透かす)
+  // 上枠・下枠
+  bx(9.6, 0.35, 0.16, M.windowFrame, -14, 3.82, 9.9);
+  bx(9.6, 0.14, 0.16, M.windowFrame, -14, 0.07, 9.9);
+  // 左右の柱(壁)
+  bx(0.5, 3.9, 0.16, M.wallPlaster, -18.75, 1.95, 9.9);
+  bx(0.5, 3.9, 0.16, M.wallPlaster, -9.25, 1.95, 9.9);
+  // 縦の桟
+  for (let i = 1; i < 6; i++) {
+    bx(0.07, 3.7, 0.1, M.windowFrame, -18.5 + i * 1.5, 1.95, 9.92);
   }
-  bx(9.6, 3.7, 0.03, M.glassPane, -14, 1.95, 9.9);
+  // ガラス(透明・反射弱め)
+  bx(9.0, 3.7, 0.02, M.glassPane, -14, 1.95, 9.94);
 
   // 窓の外の緑(写真1・2の植栽)
   for (let i = 0; i < 12; i++) {
