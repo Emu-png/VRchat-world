@@ -62,12 +62,47 @@ npx serve .
 ```
 `http://localhost:3000` を開く。
 
+## デバッグ用カメラ指定(URLパラメータ)
+
+レンダリング確認用に、URLパラメータでカメラ位置を指定できます。
+
+| パラメータ | 例 | 内容 |
+| --- | --- | --- |
+| `mode` | `walk` / `orbit` | 起動モード |
+| `pos` | `-13,1.65,0` | カメラ位置 `x,y,z` |
+| `look` | `-13,1.5,-4` | 注視点 `x,y,z` |
+| `fov` | `75` | 垂直画角(10〜120) |
+| `hud` | `0` | HUD・スティックを隠す |
+
+例:
+```
+index.html?mode=walk&pos=-13,1.65,3.5&look=-13,1.5,-4
+index.html?mode=orbit&pos=52,40,60&look=0,14,0&hud=0
+```
+
+`mode=walk` でもポインタロックは行わないため、ヘッドレス撮影でもそのまま使えます。
+
+## ヘッドレスで描画確認(スクリーンショット)
+
+Python 3 と Chrome があれば、実描画を撮影して確認できます。
+
+```bash
+tools/serve.sh                 # ローカルサーバー(127.0.0.1:4173)
+tools/shot.sh shots/x.png "?mode=walk&pos=-13,1.65,0&look=-13,1.6,-5"
+tools/shots.sh                 # 主要スポットをまとめて撮影
+```
+
 ## ファイル構成
 ```
 night-cafe-world/
-  index.html   # 起動画面・HUD
-  style.css    # スタイル
-  main.js      # three.js シーン(ワールドの箱組み)
+  index.html                 # 起動画面・HUD
+  style.css                  # スタイル
+  main.js                    # three.js シーン(ワールドの箱組み)
+  cafe-interior.js           # カフェ内装
+  convenience-interior.js    # コンビニ内装
+  tools/serve.sh             # ローカルサーバー起動
+  tools/shot.sh              # 1枚撮影
+  tools/shots.sh             # 主要スポット一括撮影
   package.json
 ```
 

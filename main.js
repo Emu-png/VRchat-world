@@ -569,7 +569,8 @@ function updateLocation() {
 }
 
 // ===================== イベント =====================
-function startWalk() {
+function startWalk(opts = {}) {
+  const { lockPointer = true, keepPosition = false } = opts;
   mode.type = 'walk';
   orbit.enabled = false;
   pointer.enabled = false;
@@ -579,27 +580,32 @@ function startWalk() {
 
   // 開始位置: 街路上(カフェ前)
   // カフェの入口前(街路)から始める
-  camera.position.set(-13, 1.6, 7.5);
-  camera.lookAt(-13, 2, 0);
+  if (!keepPosition) {
+    camera.position.set(-13, 1.6, 7.5);
+    camera.lookAt(-13, 2, 0);
+  }
   walk.velocity.set(0, 0, 0);
 
-  // PCならポインタロック
-  if (!isTouchDevice()) {
+  // PCならポインタロック(デバッグ撮影時は無効化できる)
+  if (lockPointer && !isTouchDevice()) {
     pointer.enabled = true;
     pointer.lock();
   }
 }
 
-function startOrbit() {
+function startOrbit(opts = {}) {
+  const { keepPosition = false } = opts;
   mode.type = 'orbit';
   orbit.enabled = true;
   pointer.enabled = false;
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('joystick').classList.add('hidden');
-  camera.position.set(52, 40, 60);
-  orbit.target.set(0, 14, 0);
-  orbit.update();
+  if (!keepPosition) {
+    camera.position.set(52, 40, 60);
+    orbit.target.set(0, 14, 0);
+    orbit.update();
+  }
 }
 
 function isTouchDevice() {
@@ -880,6 +886,58 @@ camera.position.set(52, 40, 60);
 orbit.target.set(0, 14, 0);
 orbit.update();
 
+// ===================== デバッグ: URLパラメータでカメラを指定 =====================
+// レンダリング確認・スクリーンショット撮影用。
+// 例:
+//   ?mode=orbit&pos=52,40,60&look=0,14,0
+//   ?mode=walk&pos=-13,1.65,0&look=-13,1.6,-5
+//   ?mode=walk&pos=13,1.65,0&look=13,1.6,-7&fov=75
+//   ?mode=walk&pos=-13,8.65,4&look=-13,8.6,-5&hud=0
+(function applyDebugCameraParams() {
+  const q = new URLSearchParams(location.search);
+  const readVec3 = (key) => {
+    const raw = q.get(key);
+    if (!raw) return null;
+    const v = raw.split(',').map(Number);
+    return v.length === 3 && v.every(Number.isFinite) ? v : null;
+  };
+  const pos = readVec3('pos');
+  const look = readVec3('look');
+  const fovRaw = q.get('fov');
+  const fov = fovRaw !== null && fovRaw !== '' ? Number(fovRaw) : NaN;
+  const m = q.get('mode');
+  const hideHud = q.get('hud') === '0';
+
+  // パラメータが無ければ通常起動
+  if (!pos && !look && !m && !Number.isFinite(fov)) return;
+
+  if (Number.isFinite(fov) && fov >= 10 && fov <= 120) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+
+  if (m === 'walk') {
+    startWalk({ lockPointer: false, keepPosition: true });
+  } else if (m === 'orbit') {
+    startOrbit({ keepPosition: true });
+  }
+
+  if (pos) camera.position.set(pos[0], pos[1], pos[2]);
+  if (look) {
+    if (mode.type === 'orbit') {
+      orbit.target.set(look[0], look[1], look[2]);
+      orbit.update();
+    } else {
+      camera.lookAt(look[0], look[1], look[2]);
+    }
+  }
+  if (hideHud) {
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('joystick').classList.add('hidden');
+  }
+
+  window.__debugCamera = { mode: m || mode.type, pos, look, fov: Number.isFinite(fov) ? fov : null };
+})();
 
 renderer.setAnimationLoop(animate);
 
