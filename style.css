@@ -1,0 +1,199 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1026;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  color: #fdf6d8;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* ===== 起動画面 ===== */
+#start-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(30, 35, 70, 0.85), rgba(5, 8, 20, 0.95));
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  transition: opacity 0.4s ease;
+}
+
+#start-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start-card {
+  text-align: center;
+  padding: 32px 24px;
+  max-width: 420px;
+}
+
+.start-card h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  text-shadow: 0 0 24px rgba(255, 207, 92, 0.4);
+}
+
+.start-card .sub {
+  font-size: 14px;
+  color: #ffcf5c;
+  margin-bottom: 20px;
+  letter-spacing: 0.1em;
+}
+
+.start-card .desc {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #aab3d6;
+  margin-bottom: 28px;
+}
+
+.start-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+button {
+  font-family: inherit;
+  font-size: 16px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 207, 92, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fdf6d8;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+  background: rgba(255, 207, 92, 0.2);
+}
+
+button.primary {
+  background: linear-gradient(135deg, #ffcf5c, #e09b3d);
+  color: #2a2018;
+  font-weight: 700;
+  border: none;
+}
+
+.hint {
+  font-size: 12px;
+  color: #6f7aa3;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ===== HUD ===== */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#location {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(10, 14, 32, 0.65);
+  border: 1px solid rgba(159, 212, 255, 0.3);
+  color: #9fd4ff;
+  backdrop-filter: blur(6px);
+}
+
+#controls-hint {
+  font-size: 11px;
+  color: #8f97b8;
+  text-align: right;
+  max-width: 40%;
+}
+
+/* ===== 仮想スティック ===== */
+#joystick {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 50%;
+  height: 50%;
+  z-index: 12;
+}
+
+#joystick-base {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 2px solid rgba(159, 212, 255, 0.35);
+  background: rgba(10, 14, 32, 0.35);
+  transform: translate(-50%, -50%);
+  left: 100px;
+  top: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#joystick-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(159, 212, 255, 0.55);
+  box-shadow: 0 0 16px rgba(159, 212, 255, 0.4);
+}
+
+/* ===== ローディング ===== */
+#loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 20, 0.85);
+  font-size: 15px;
+  color: #ffcf5c;
+  z-index: 30;
+}
+
+@media (max-width: 480px) {
+  .start-card h1 { font-size: 24px; }
+  .start-card .desc { font-size: 13px; }
+}

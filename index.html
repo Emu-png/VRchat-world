@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1026" />
+  <title>夜の街角カフェ 〜屋上から見る街〜 | 3D Preview</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <!-- 起動画面 -->
+    <div id="start-screen">
+      <div class="start-card">
+        <h1>夜の街角カフェ</h1>
+        <p class="sub">〜屋上から見る街〜</p>
+        <p class="desc">
+          カフェ・コンビニ・カジノ・屋上の構成プレビュー。<br />
+          指でドラッグして見回せます。
+        </p>
+        <div class="start-buttons">
+          <button id="btn-walk" class="primary">歩いて見る</button>
+          <button id="btn-orbit">全体を見る</button>
+          <button id="btn-vr" class="hidden">VRで見る</button>
+        </div>
+        <p class="hint">スマホ: 1本指ドラッグで回転 / 2本指で移動</p>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="location">カフェ</div>
+      <div id="controls-hint">左スティック: 移動 / 右: 見回す</div>
+    </div>
+
+    <!-- 仮想スティック -->
+    <div id="joystick" class="hidden">
+      <div id="joystick-base"><div id="joystick-knob"></div></div>
+    </div>
+
+    <div id="loading" class="hidden">読み込み中...</div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

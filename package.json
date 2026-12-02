@@ -1,0 +1,11 @@
+{
+  "name": "night-cafe-world-preview",
+  "version": "1.0.0",
+  "description": "VRChat world (Night Cafe & Rooftop) 3D preview built with three.js",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  },
+  "license": "MIT"
+}
