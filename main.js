@@ -162,12 +162,12 @@ const ground = box(200, 0.2, 200, mat.dummy, 0, -0.1, 0);
 ground.receiveShadow = true;
 
 // 街路(歩ける): ビルA(x=-19..-9) と ビルB(x=9..19) の間 / 幅18m
-const road = box(18, 0.02, 80, mat.road, 0, 0.01, 0);
+const road = box(16, 0.02, 80, mat.road, 0, 0.01, 0);
 road.receiveShadow = true;
 
 // 歩道
-box(3, 0.12, 80, mat.sidewalk, -7.5, 0.06, 0);
-box(3, 0.12, 80, mat.sidewalk, 7.5, 0.06, 0);
+box(2.5, 0.12, 80, mat.sidewalk, -6.75, 0.06, 0);
+box(2.5, 0.12, 80, mat.sidewalk, 6.75, 0.06, 0);
 
 // 路面の破線
 const dashMat = new THREE.MeshStandardMaterial({ color: 0xffcf5c, emissive: 0xffcf5c, emissiveIntensity: 0.6 });
@@ -187,7 +187,7 @@ function streetLamp(x, z) {
   pl.position.copy(lamp.position);
   scene.add(pl);
 }
-[-28, -14, 0, 14, 28].forEach((z) => { streetLamp(-8.6, z); });
+[-28, -14, 0, 14, 28].forEach((z) => { streetLamp(-7.7, z); });
 
 // 自販機
 function vendingMachine(x, z, color) {
@@ -195,12 +195,12 @@ function vendingMachine(x, z, color) {
   const front = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9 });
   box(0.9, 1.5, 0.02, front, x, 1.05, z + 0.36);
 }
-vendingMachine(-8.9, 6, 0xff5a5a);
-vendingMachine(-8.9, 7.2, 0x5aa8ff);
+vendingMachine(-7.9, 4, 0xff5a5a);
+vendingMachine(-7.9, 5.2, 0x5aa8ff);
 
 // ===================== ビルA(カフェ + カジノ) =====================
 // ビルA: x=-19..-9, z=-10..10
-const A = { x: -14, z: 0, w: 10, d: 20 };
+const A = { x: -13, z: 0, w: 9, d: 15 };
 const floorH = 4; // 1F天井高
 
 // 1F カフェ — 内装は cafe-interior.js で作り込む
@@ -213,7 +213,7 @@ scene.add(cafeGroup);
 window.buildCafeInterior(THREE, cafeGroup, addText);
 
 // カフェ看板
-addText('CAFE', 1.4, '#ffd9a0', A.x, 4.6, 10.6);
+addText('CAFE', 1.4, '#ffd9a0', A.x, 4.6, 8.1);
 
 
 // ===== 外観用ヘルパー(中空の建物) =====
@@ -265,14 +265,14 @@ const casinoY = 9;
 box(A.w, 0.1, A.d, mat.casinoFloor, A.x, 7.05, A.z);
 box(A.w, 0.1, A.d, mat.casinoFloor, A.x, 11, A.z);
 
-box(A.w, 4, 0.2, mat.casinoWall, A.x, 9, -10);
+box(A.w, 4, 0.2, mat.casinoWall, A.x, 9, -7.5);
 box(0.2, 4, A.d, mat.casinoWall, -19, 9, A.z);
 box(0.2, 4, A.d, mat.casinoWall, -9, 9, A.z);
 // 前面は大きな窓(街が見える)
-box(A.w, 4, 0.1, mat.glass, A.x, 9, 10, { cast: false });
+box(A.w, 4, 0.1, mat.glass, A.x, 9, 7.5, { cast: false });
 // 窓枠
-box(A.w, 0.15, 0.2, mat.neonGold, A.x, 11.05, 10.1);
-box(A.w, 0.15, 0.2, mat.neonGold, A.x, 6.95, 10.1);
+box(A.w, 0.15, 0.2, mat.neonGold, A.x, 11.05, 7.6);
+box(A.w, 0.15, 0.2, mat.neonGold, A.x, 6.95, 7.6);
 
 // カジノ内装(床 y=7.05 基準)
 const C_FLOOR = 7.05;
@@ -320,15 +320,15 @@ for (let i = 0; i < 3; i++) {
   scene.add(ring);
 }
 
-addText('CASINO', 1.2, '#ff8fd0', A.x, 11.8, 10.6);
+addText('CASINO', 1.2, '#ff8fd0', A.x, 11.8, 8.1);
 
 // 屋上A(装飾のみ) — 7階建ての屋上
 box(A.w, 0.2, A.d, mat.rooftopFloor, A.x, A_TOP, A.z);
 // パラペット
-box(A.w, 0.8, 0.2, mat.buildingA, A.x, A_TOP + 0.4, 10);
-box(A.w, 0.8, 0.2, mat.buildingA, A.x, A_TOP + 0.4, -10);
-box(0.2, 0.8, A.d, mat.buildingA, -19, A_TOP + 0.4, A.z);
-box(0.2, 0.8, A.d, mat.buildingA, -9, A_TOP + 0.4, A.z);
+box(A.w, 0.8, 0.2, mat.buildingA, A.x, A_TOP + 0.4, 7.5);
+box(A.w, 0.8, 0.2, mat.buildingA, A.x, A_TOP + 0.4, -7.5);
+box(0.2, 0.8, A.d, mat.buildingA, -17.5, A_TOP + 0.4, A.z);
+box(0.2, 0.8, A.d, mat.buildingA, -8.5, A_TOP + 0.4, A.z);
 // 給水塔
 const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.2, 16), new THREE.MeshStandardMaterial({ color: 0x556070, roughness: 0.8 }));
 tank.position.set(-16, A_TOP + 1.2, -6);
@@ -345,20 +345,20 @@ addText('ROOF (装飾)', 0.9, '#8b96bd', A.x, A_TOP + 2.2, 8);
 
 // ===================== ビルB(コンビニ + 屋上) =====================
 // ビルB: x=2..12, z=-10..10
-const B = { x: 14, z: 0, w: 10, d: 20 };
+const B = { x: 13, z: 0, w: 9, d: 15 };
 
 // 1F コンビニ
 box(B.w, 0.1, B.d, mat.convFloor, B.x, 0.05, B.z);
 box(B.w, 0.1, B.d, mat.dummy, B.x, 4.0, B.z);
 
-box(B.w, 4, 0.2, mat.convWall, B.x, 2, -10);
-box(0.2, 4, B.d, mat.convWall, 19, 2, B.z);
-box(0.2, 4, B.d, mat.convWall, 9, 2, B.z);
+box(B.w, 4, 0.2, mat.convWall, B.x, 2, -7.5);
+box(0.2, 4, B.d, mat.convWall, 17.5, 2, B.z);
+box(0.2, 4, B.d, mat.convWall, 8.5, 2, B.z);
 // 前面(z=10)はガラス + 自動ドア
-box(B.w, 4, 0.1, mat.glass, B.x, 2, 10, { cast: false });
+box(B.w, 4, 0.1, mat.glass, B.x, 2, 7.5, { cast: false });
 // 自動ドア(中央)
-box(2.0, 2.6, 0.08, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.3 }), B.x - 1, 1.3, 10.05, { cast: false });
-box(2.0, 2.6, 0.08, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.3 }), B.x + 1, 1.3, 10.05, { cast: false });
+box(2.0, 2.6, 0.08, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.3 }), B.x - 1, 1.3, 7.55, { cast: false });
+box(2.0, 2.6, 0.08, new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.3 }), B.x + 1, 1.3, 7.55, { cast: false });
 
 // 棚
 function shelf(x, z) {
@@ -392,7 +392,7 @@ convLights.forEach(([x, y, z]) => {
   box(0.1, 0.05, 2.4, mat.convLight, x, y, z, { cast: false });
 });
 
-addText('CONVENIENCE', 1.0, '#a8f0c8', B.x, 4.6, 10.6);
+addText('CONVENIENCE', 1.0, '#a8f0c8', B.x, 4.6, 8.1);
 
 // ビルB外観: 10階建て(1F=コンビニ, 2〜9F=オフィス, 10F=屋上)
 // 2F〜9Fを中空の外壁で作る(階段が通れるように)
@@ -418,10 +418,10 @@ function railing(x, z, w, d) {
     else box(0.06, h, 0.06, mat.metal, x, base + h / 2, z - d / 2 + (d * i) / count);
   }
 }
-railing(B.x, 9.9, B.w, 0.1);
-railing(B.x, -9.9, B.w, 0.1);
-railing(18.9, 0, 0.1, B.d);
-railing(9.1, 0, 0.1, B.d);
+railing(B.x, 7.4, B.w, 0.1);
+railing(B.x, -7.4, B.w, 0.1);
+railing(17.4, 0, 0.1, B.d);
+railing(8.6, 0, 0.1, B.d);
 
 // ベンチ
 function bench(x, z) {
@@ -434,11 +434,27 @@ bench(B.x + 2, -8.6);
 
 // 屋上の植栽(植木鉢 + 葉)
 function roofPlant(x, z, baseY) {
-  box(0.5, 0.4, 0.5, new THREE.MeshStandardMaterial({ color: 0x4a3424 }), x, baseY + 0.2, z);
-  const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), mat.plant);
-  leaves.position.set(x, baseY + 0.95, z);
-  leaves.castShadow = true;
-  scene.add(leaves);
+  const potMat = new THREE.MeshStandardMaterial({ color: 0x8a5232, roughness: 0.85 });
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.45, 16), potMat);
+  pot.position.set(x, baseY + 0.22, z);
+  pot.castShadow = true;
+  scene.add(pot);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.045, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x4a3620, roughness: 0.95 }));
+  trunk.position.set(x, baseY + 0.95, z);
+  scene.add(trunk);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f5a33, roughness: 0.8, side: THREE.DoubleSide });
+  for (let i = 0; i < 22; i++) {
+    const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.12 + Math.random() * 0.08, 0.28 + Math.random() * 0.14), leafMat);
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(1 - Math.random() * 1.4);
+    const r = 0.15 + Math.random() * 0.5;
+    const px = x + Math.sin(ph) * Math.cos(th) * r;
+    const py = baseY + 1.5 + Math.cos(ph) * r;
+    const pz = z + Math.sin(ph) * Math.sin(th) * r;
+    leaf.position.set(px, py, pz);
+    leaf.lookAt(px + Math.cos(th), py - 0.3, pz + Math.sin(th));
+    scene.add(leaf);
+  }
 }
 roofPlant(B.x - 1, 8, B_TOP + 0.1);
 roofPlant(B.x + 2, -8, B_TOP + 0.1);
@@ -451,7 +467,7 @@ roofLights.forEach(([x, y, z]) => {
   l.position.set(x, y, z);
   scene.add(l);
 });
-addText('ROOFTOP VIEW (10F)', 1.0, '#bcd8ff', B.x, B_TOP + 2.5, 6);
+addText('ROOFTOP VIEW (10F)', 1.0, '#bcd8ff', B.x, B_TOP + 2.5, 5);
 
 // ===================== エレベーター(カフェ 1F → カジノ 3F) =====================
 // カフェ右奥(x=-10.3, z=-8.6)に設置。操作パネルに近づくと3Fへ移動する
@@ -728,9 +744,9 @@ const right = new THREE.Vector3();
 
 // ===== 高さ判定のヘルパー =====
 // ビルA(カフェ1F / カジノ3F)
-const BLD_A = { x0: -19, x1: -9, z0: -10, z1: 10 };
+const BLD_A = { x0: -17.5, x1: -8.5, z0: -7.5, z1: 7.5 };
 // ビルB(コンビニ1F / 屋上)
-const BLD_B = { x0: 9, x1: 19, z0: -10, z1: 10 };
+const BLD_B = { x0: 8.5, x1: 17.5, z0: -7.5, z1: 7.5 };
 // 屋上Bの床
 const ROOF_B_Y = 29.0;
 // エレベーターの操作パネル位置(近づくと3Fへ)
@@ -858,7 +874,7 @@ function updateWalk(dt) {
     p.z = Math.max(BLD_B.z0 + 0.4, Math.min(BLD_B.z1 - 0.4, p.z));
   } else {
     // 街路
-    p.x = Math.max(-9.5, Math.min(9.5, p.x));
+    p.x = Math.max(-8.0, Math.min(8.0, p.x));
     p.z = Math.max(-11, Math.min(11, p.z));
   }
 }
